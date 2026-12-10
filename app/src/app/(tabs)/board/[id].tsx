@@ -1,6 +1,6 @@
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useState } from 'react';
-import { Alert, KeyboardAvoidingView, Linking, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+import { Alert, KeyboardAvoidingView, Linking, Modal, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import Animated, { FadeInDown, FlipInYLeft, ZoomIn } from 'react-native-reanimated';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
@@ -28,6 +28,8 @@ export default function Detail() {
   const router = useRouter();
   const now = useNow();
   const [note, setNote] = useState('');
+  const [contactOpen, setContactOpen] = useState(false);
+  const [contactText, setContactText] = useState('');
   const o = orders.find((x) => x.id === id);
   if (!o || !me) return null;
 
@@ -46,8 +48,15 @@ export default function Detail() {
     reload();
   };
 
-  const contact = () =>
-    Alert.prompt('Record contact', `What did you tell ${o.customer_name.split(' ')[0]}?`, (text) => run(() => recordContact(o, me, text?.trim() ?? '')), 'plain-text');
+  const contact = () => {
+    setContactText('');
+    setContactOpen(true);
+  };
+  const saveContact = () => {
+    const text = contactText.trim();
+    setContactOpen(false);
+    run(() => recordContact(o, me, text));
+  };
 
   const message = (via: 'sms' | 'mail') => {
     const body = `Hi ${o.customer_name.split(' ')[0]}, this is ${me.name} at Cougar Tech Repair about your ${o.device_make} ${o.device_model}: `;
@@ -149,11 +158,41 @@ export default function Detail() {
           </Pressable>
         </View>
       </KeyboardAvoidingView>
+      <Modal visible={contactOpen} animationType="slide" presentationStyle="pageSheet" onRequestClose={() => setContactOpen(false)}>
+        <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} style={s.sheet}>
+          <View style={s.sheetNav}>
+            <Pressable onPress={() => setContactOpen(false)} hitSlop={10}>
+              <Text style={s.sheetBtn}>Cancel</Text>
+            </Pressable>
+            <Text style={s.sheetTitle}>Record contact</Text>
+            <Pressable onPress={saveContact} hitSlop={10}>
+              <Text style={[s.sheetBtn, s.sheetSave]}>Save</Text>
+            </Pressable>
+          </View>
+          <Text style={s.sheetLabel}>What did you tell {o.customer_name.split(' ')[0]}?</Text>
+          <TextInput
+            value={contactText}
+            onChangeText={setContactText}
+            multiline
+            autoFocus
+            textAlignVertical="top"
+            style={s.sheetInput}
+            accessibilityLabel={`What did you tell ${o.customer_name.split(' ')[0]}?`}
+          />
+        </KeyboardAvoidingView>
+      </Modal>
     </SafeAreaView>
   );
 }
 
 const s = StyleSheet.create({
+  sheet: { flex: 1, backgroundColor: C.bg, padding: 16 },
+  sheetNav: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingVertical: 8, marginBottom: 16 },
+  sheetTitle: { fontSize: 17, fontWeight: '700', color: C.text },
+  sheetBtn: { fontSize: 17, color: C.navy },
+  sheetSave: { fontWeight: '700' },
+  sheetLabel: { fontSize: 13, fontWeight: '600', color: C.muted, marginBottom: 8 },
+  sheetInput: { minHeight: 160, maxHeight: 360, backgroundColor: C.card, borderRadius: 12, borderWidth: 1, borderColor: C.border, padding: 14, fontSize: 16, lineHeight: 22, color: C.text },
   root: { flex: 1, backgroundColor: C.bg },
   nav: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 8, paddingVertical: 4 },
   navBtn: { minWidth: 52, height: 44, alignItems: 'center', justifyContent: 'center' },

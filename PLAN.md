@@ -255,4 +255,6 @@ Inline, not delegated: data layer, board, detail screen, swipe gestures, design 
 | Build | `supabase/reset-demo.sql` re-seeds orders and logs before each recording take | Test runs change the data; every take starts from the same board |
 | Build | Logo white background made transparent with ffmpeg | The white box showed on the grey screen background |
 | Build | RLS is on with a permissive demo policy for the publishable key | No Auth yet; replace with role policies when Auth lands |
+| Demo | New-order form changed from full-screen to a sheet, and each form row focuses its input on tap | The full-screen form sat under the status bar |
+| Demo | Record contact changed from a one-line alert to a sheet with a multi-line box | Calls need room for more than one line |
 | Build | Not built: local push reminders, Supabase Auth, list-reflow and red-chip pulse motion, web target check | Lowest on the Bonus list |

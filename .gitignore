@@ -4,3 +4,5 @@ node_modules
 .expo
 app/.expo
 supabase/.temp
+demo/raw.mp4
+demo/*.mp4
