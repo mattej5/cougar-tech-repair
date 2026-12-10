@@ -89,6 +89,17 @@ Journey: intake (Ready, clock starts) → swipe to In Progress (auto-assigns) + 
 - There is no in-app user switcher. The header avatar opens one action, End shift, which returns to Shift start. The demo changes tech that way.
 - No helper or instructional text on screens: no swipe hints, no sort explanations, no "phone or email required" until a save fails validation.
 
+### Sign-in
+
+Shift start becomes an email sign-in. `EXPO_PUBLIC_AUTH_MODE` picks the mode.
+
+| Mode | Behavior |
+|---|---|
+| `demo` (default, built) | The tech types an email and taps Sign in. The app matches it to `technicians.email` and signs that tech in. No email is sent |
+| `link` (production, not built) | Supabase `signInWithOtp` with `shouldCreateUser: false` emails a sign-in link. The link opens the app (`cougartech://auth`), which sets the session and matches the auth user to a technician by email. RLS then moves from `demo_all` to rules keyed on `auth.uid()`. Apple and Google sign-in come later |
+
+Seed emails: `alex@cougartech.example`, `sam@cougartech.example`, `morgan@cougartech.example`.
+
 ## Motion & feel
 
 Reanimated + react-native-gesture-handler + expo-haptics. Motion goes where tension and payoff are: the swipe and the finish.
@@ -177,6 +188,10 @@ Applies to every screen. The theme file owns all colors, so both modes come from
 | E24 | Phone is in dark mode | Every screen uses the dark palette. Timer colors (green, amber, red) keep 4.5:1 contrast on the dark card |
 | E25 | Text size at the largest accessibility setting | Lane tabs and chips stop growing at their cap; card text wraps to more lines; buttons grow taller, never clip |
 | E26 | Confetti and logo on a dark background | Confetti keeps navy and green, with navy swapped to light blue so it shows. The wordmark gets a dark-mode copy (navy letters recolored white, green kept); none exists yet |
+| E27 | Email typed with capitals or spaces | Trimmed and lowercased before matching. Field uses the email keyboard, no autocorrect, no auto-capitalize |
+| E28 | Email matches no technician | Inline error under the field: "No technician uses that email." Field keeps the text |
+| E29 | Two technicians share an email | Unique index on `lower(email)` prevents it |
+| E30 | Tech signs in, then ends shift | End shift returns to sign-in with an empty field (the next person is usually someone else) |
 
 ## Scope
 
