@@ -1,0 +1,96 @@
+import { LANE_LABEL } from './rules';
+import { supabase } from './supabase';
+import type { Lane, LogKind, Technician, WorkOrder } from './types';
+
+async function log(orderId: string, techId: string | null, kind: LogKind, note: string) {
+  const { error } = await supabase.from('log_entries').insert({ work_order_id: orderId, technician_id: techId, kind, note });
+  if (error) throw error;
+}
+
+async function update(id: string, patch: Partial<WorkOrder>) {
+  const { error } = await supabase.from('work_orders').update(patch).eq('id', id);
+  if (error) throw error;
+}
+
+export type OrderInput = Pick<
+  WorkOrder,
+  'customer_name' | 'phone' | 'email' | 'device_make' | 'device_model' | 'serial_number' | 'problem' | 'under_warranty'
+>;
+
+export async function createOrder(input: OrderInput, me: Technician) {
+  const { data, error } = await supabase.from('work_orders').insert(input).select().single();
+  if (error) throw error;
+  await log(data.id, me.id, 'contact', 'Checked in at front desk');
+  return data as WorkOrder;
+}
+
+export async function editOrder(id: string, input: OrderInput) {
+  await update(id, input);
+}
+
+export function lanePatch(o: WorkOrder, to: Lane, me: Technician): Partial<WorkOrder> {
+  const patch: Partial<WorkOrder> = { lane: to, completed_at: to === 'complete' ? new Date().toISOString() : null };
+  if (!o.assigned_tech_id && to === 'in_progress') patch.assigned_tech_id = me.id;
+  return patch;
+}
+
+export function customerUpdateText(o: WorkOrder, to: Lane, assignee: string | null) {
+  const device = `${o.device_make} ${o.device_model}`;
+  const first = o.customer_name.split(' ')[0];
+  switch (to) {
+    case 'ready':
+      return `Hi ${first}, your ${device} is checked in and waiting for a technician.`;
+    case 'in_progress':
+      return `Hi ${first}, ${assignee ?? 'a technician'} is now working on your ${device}.`;
+    case 'contact_owner':
+      return `Hi ${first}, we have an update on your ${device}. Please call Cougar Tech Repair.`;
+    case 'complete':
+      return `Hi ${first}, your ${device} is ready for pickup at Cougar Tech Repair.`;
+  }
+}
+
+export async function moveLane(o: WorkOrder, to: Lane, me: Technician, assigneeName: string | null) {
+  const patch = lanePatch(o, to, me);
+  await update(o.id, patch);
+  await log(o.id, me.id, 'system', `Moved to ${LANE_LABEL[to]}`);
+  await log(o.id, me.id, 'customer_update', customerUpdateText(o, to, assigneeName));
+}
+
+export async function addNote(o: WorkOrder, me: Technician, note: string) {
+  await log(o.id, me.id, 'note', note);
+}
+
+export async function recordContact(o: WorkOrder, me: Technician, note: string) {
+  await update(o.id, { last_contacted_at: new Date().toISOString() });
+  await log(o.id, me.id, 'contact', note || 'Contacted customer');
+}
+
+export async function takeOver(o: WorkOrder, me: Technician, fromName: string) {
+  await update(o.id, { assigned_tech_id: me.id });
+  await log(o.id, me.id, 'system', `${me.name} took over from ${fromName}`);
+}
+
+export async function escalate(o: WorkOrder, me: Technician, apple: Technician) {
+  await update(o.id, { apple_escalated: true, escalated_from_tech_id: me.id, assigned_tech_id: apple.id });
+  await log(o.id, me.id, 'system', `Escalated to ${apple.name} (Apple-certified)`);
+}
+
+export async function handBack(o: WorkOrder, me: Technician, toName: string) {
+  await update(o.id, { apple_escalated: false, assigned_tech_id: o.escalated_from_tech_id, escalated_from_tech_id: null });
+  await log(o.id, me.id, 'system', `Handed back to ${toName}`);
+}
+
+export async function archive(o: WorkOrder, me: Technician) {
+  await update(o.id, { archived_at: new Date().toISOString() });
+  await log(o.id, me.id, 'system', 'Archived');
+}
+
+export async function restore(o: WorkOrder, me: Technician) {
+  await update(o.id, { archived_at: null });
+  await log(o.id, me.id, 'system', 'Restored');
+}
+
+export async function markPickedUp(o: WorkOrder, me: Technician) {
+  await update(o.id, { picked_up_at: new Date().toISOString() });
+  await log(o.id, me.id, 'system', 'Picked up by customer');
+}

@@ -1,0 +1,250 @@
+# Cougar Tech Repair: Work Order App — PLAN
+
+## Problem
+
+The Cougar Tech repair desk tracks every repair on a handwritten form pinned to a four-lane board. Contact info is illegible, forms fall off the board, shift handoffs depend on reading someone else's handwriting, and nobody tracks when a customer was last called, so laptops sit for days in silence. Apple jobs pile up behind the one Apple-certified tech with no visible queue. The app replaces the form and the board: structured intake, a shared four-lane board, a timestamped per-tech log, and a follow-up timer that turns a card red before the shop's 48-hour contact rule is broken. The shop's real goal is drop-off to pickup in about 48 hours, so the clock starts at intake and keeps nagging until the laptop leaves the building.
+
+## Stack & persistence
+
+| Choice | Why |
+|---|---|
+| Expo SDK 58 + React Native + TypeScript + Expo Router | Fastest stack for us; runs in the iOS Simulator and Expo Go; an Expo share link earns the Shipped bonus. iPhone is the target. |
+| Supabase Postgres, project `cougar-tech-repair` (us-west-1) | Real database that survives restart and shows the same board on every device, so the front desk can answer "where's my laptop?" Created, migrated and seeded with the Supabase CLI during planning, so the 45 build minutes are features only. |
+| Supabase Realtime (Bonus) | One channel; board refetches on any change. Two simulators show a move live. |
+| Who-am-I: Shift start screen (tap your name), stored on device; header avatar opens End shift | Supabase Auth is Tier 3 Bonus. `technicians.user_id` is nullable so Auth layers on later. |
+| Web target (Expo web) | Checked last, first thing cut. Earns nothing alone (rules accept web only inside a native WebView). |
+
+## Data model
+
+```
+technicians
+  id                   uuid pk
+  name                 text            -- Alex, Sam, Morgan
+  is_apple_certified   bool
+  user_id              uuid null       -- reserved for Auth (Bonus)
+
+work_orders
+  id                   uuid pk
+  customer_name        text  required
+  phone                text  null      -- check: phone or email present
+  email                text  null
+  device_make          text  required
+  device_model         text  required
+  serial_number        text  null      -- optional; brief lists missing serials as a pain point
+  problem              text  required
+  under_warranty       bool  required
+  lane                 enum(ready, in_progress, contact_owner, complete) default ready
+  assigned_tech_id     uuid null -> technicians
+  apple_escalated      bool default false
+  escalated_from_tech_id uuid null -> technicians   -- who to hand back to
+  last_contacted_at    timestamptz     -- set to created_at at intake
+  completed_at         timestamptz null -- set on entering Complete, cleared on leaving
+  picked_up_at         timestamptz null -- Bonus: customer collected it
+  archived_at          timestamptz null -- R4 soft delete
+  created_at, updated_at timestamptz
+
+log_entries
+  id                   uuid pk
+  work_order_id        uuid -> work_orders (on delete cascade)
+  technician_id        uuid null -> technicians   -- null = front desk/system
+  kind                 enum(note, contact, system, customer_update) default note
+  note                 text
+  created_at           timestamptz
+```
+
+- A work order has many log entries. A technician authors many log entries and is assigned many work orders.
+- Diagnosis is a `note` log entry, not a field.
+- Board shows `archived_at is null and picked_up_at is null`.
+
+## Screens & user flows
+
+Mockups: [Cougar Tech Repair: main screens](https://claude.ai/artifact/Ezq4ygTJTfP3bupdA7Cvhp)
+
+Three bottom tabs (Board, Follow-ups, History), shown on every screen after Shift start except the intake form. Order detail is pushed inside the Board tab and keeps the tab bar. New order and Edit open as a full-screen modal form with Cancel and Save, which hides the tab bar (iOS convention). Each screen has a standard header only (Board: logo, title, avatar). The app has no demo UI; captions are added to the video afterward.
+
+1. **Board** (R2, R3 move, R6 colors): tech picker pill ("acting as"), 4-segment lane control with counts, cards show customer, device, problem, warranty chip, assignee chip, follow-up chip. Swipe a card right/left to move it one lane. "New order" button.
+2. **New work order** (R1): name, phone, email, make, model, serial (optional), problem, warranty toggle. Saves into Ready.
+3. **Order detail** (R3 edit, R4, R5, R6, handoff): summary card with contact chip; dark "Last left off" card with the newest note; Record contact, Take over, Escalate to Morgan / Hand back; log list; note composer labeled with the acting tech. Edit reuses the intake form; Archive lives in Edit.
+4. **Follow-ups** (Bonus): open orders sorted by time since last contact; All / Apple (Morgan) toggle is Morgan's queue; "Ready for pickup" group for Complete orders.
+5. **Shift start** (Bonus): launch screen with the Cougar Tech Repair wordmark; tap your name to start a shift. Header pill switches later. Auth would replace this screen.
+6. **Search** (Bonus): search field on the Board filters cards across all lanes by customer name, phone or device.
+7. **History** (Bonus): third tab; picked-up orders (with drop-off to pickup time against the 48h goal) and archived orders with Restore.
+
+Brand: logo navy (~#002E5D) is the primary/accent color; logo green stays in the wordmark only, so it never reads as a timer state. Wordmark on Shift start (full width) and small above the Board title.
+
+Journey: intake (Ready, clock starts) → swipe to In Progress (auto-assigns) + diagnostic note → shift change: Sam takes over, adds note → escalate to Morgan, Morgan hands back → swipe to Contact Owner → Record contact (timer resets) → swipe to Complete (confetti) → Mark picked up.
+
+## Authorization & copy
+
+- The UI shows only the actions the signed-in tech may take. Nothing is shown disabled, and nothing explains itself.
+  - Assignee sees: swipe to move, Escalate to Morgan (if not already escalated), Record contact, Edit, Archive.
+  - Non-assignee sees: Take over, add note, Record contact. Their swipe on that card does nothing (rubber-band pull, error haptic).
+  - Morgan on an escalated order sees: Hand back.
+- There is no in-app user switcher. The header avatar opens one action, End shift, which returns to Shift start. The demo changes tech that way.
+- No helper or instructional text on screens: no swipe hints, no sort explanations, no "phone or email required" until a save fails validation.
+
+## Motion & feel
+
+Reanimated + react-native-gesture-handler + expo-haptics. Motion goes where tension and payoff are: the swipe and the finish.
+
+| Moment | Animation | Tier | Min |
+|---|---|---|---|
+| Swipe a card | Card follows the finger and tilts slightly; the target lane tab glows once past the threshold, with a haptic tick; on release the card flies off and that lane's count bumps. Below the threshold it springs back. A locked card (not yours) resists with a rubber-band pull and an error haptic. | In (part of swipe) | +2 |
+| Take over | Assignee avatar flips from Alex to Sam | Bonus | +1 |
+| Escalate | Apple badge stamps onto the card with a spring | Bonus | +1 |
+| Enter Complete | Confetti in logo navy and green + success haptic | Bonus | 4 |
+| Reduce Motion on | `useReducedMotion`: tilt, flip, stamp and confetti become fades; haptics stay | Bonus | 1 |
+
+## Lane & timer rules
+
+**Moving cards**
+- Swipe a card on the board to move it one lane left or right.
+- Only the assigned tech can move a card. Anyone can move an unassigned card.
+- Moving an unassigned card into In Progress assigns it to the mover. Assignee can be changed by hand on the detail screen.
+- A non-assignee taps **Take over** to reassign the order to themselves; this logs "Sam took over from Alex". Then they can move it.
+- Every move writes a `system` log entry ("Alex moved to In Progress").
+- Entering Complete sets `completed_at`; leaving Complete clears it.
+
+**Follow-up timer**
+- Clock starts at intake: `last_contacted_at = created_at` (the customer was just at the desk).
+- Only a recorded contact resets it: Record contact, or a Text/Email sent from the app (Bonus). Notes and lane moves do not.
+- Colors from time since `last_contacted_at`: green < 24h, amber 24–48h, red > 48h.
+- In Complete the contact chip is replaced by a neutral "2d since done" chip, and the order leaves the overdue list.
+- Uncollected Complete orders get a pickup reminder every 24h until `picked_up_at` is set (chip now; local push is Bonus).
+
+**Apple escalation**
+- Only the assignee can escalate (same lock as moving). A non-assignee takes over first.
+- Escalate sets `apple_escalated`, saves the current assignee in `escalated_from_tech_id`, assigns Morgan, logs it.
+- Morgan's **Hand back** clears the flag, reassigns to `escalated_from_tech_id`, logs it.
+
+## Decisions & edge cases
+
+| # | Question | Decision |
+|---|---|---|
+| 1 | Stack | Expo + TS; web checked last |
+| 2 | Storage | Supabase; Realtime as Bonus |
+| 3 | Log storage | Separate `log_entries` table, so concurrent appends don't overwrite each other |
+| 4 | Delete | Soft archive (`archived_at`); log survives, recoverable |
+| 5 | Contact recording | Log entry (`kind=contact`) + `last_contacted_at`, so the call history records who and when |
+| 6 | Identity | Tech picker; Auth deferred to Bonus |
+| 7 | Move permissions | Gated to the assignee; anyone may move unassigned cards |
+| 8 | Auto-assign | Moving to In Progress assigns the mover if unassigned; reassignable |
+| 9 | Lane moves logged | Yes, as `system` entries, so the log tells the full story |
+| 10 | Apple queue | A filter on Follow-ups, not a separate screen |
+| E1 | Shift change: Alex went home, Sam can't move Alex's order | **Take over** button reassigns to Sam and logs the handoff |
+| E2 | Timer once Complete | Stops; shows time since done; 24h pickup reminders until Picked Up |
+| E3 | When the clock starts | At intake, so drop-off to pickup targets 48h |
+| E4 | Customer collects the laptop, but the brief has only 4 lanes | `picked_up_at` field + "Mark picked up" button, not a 5th lane |
+| E5 | Apple part is done, Morgan shouldn't own the rest | **Hand back** returns it to the tech who escalated |
+| E6 | Card moved out of Complete (customer says it's still broken) | Allowed; `completed_at` clears and the contact timer applies again |
+| E7 | Intake with neither phone nor email | Blocked: at least one required (database check + form validation) |
+| E8 | Message sent from the app | Counts as a contact and resets the timer (Bonus feature) |
+| E9 | Who can escalate to Morgan | Only the assignee, matching the move lock; others Take over first |
+| E10 | Role lock vs. demo script: after escalation Morgan owns Jane's order, so Sam can't move it in step 7 | Demo script fixes the actor per step: Morgan hands back to Sam before step 7 |
+| E13 | Does an automatic status update count as customer contact? | No. Only two-way contact (Record contact, or a text/email the tech sends) resets the 48h timer |
+| E14 | Which changes notify the customer? | Lane changes only, naming the current assignee. Reassignments, escalations and notes stay internal |
+| 11 | Demo captions | Burned into the video afterward, not an in-app banner, so the app has no demo-only UI. Deviates from the brief's suggested "seed + caption banner" first step on purpose |
+| E12 | User has iPhone Reduce Motion on | Motion swaps to fades; haptics stay |
+| E11 | Serial number missing at intake | Optional field; blank is allowed so the intake line isn't held up by a dead laptop that won't show its serial |
+
+## Scope
+
+Seed data and the schema are applied during planning, so they cost no build minutes.
+
+**In (Required + cheap Tier 2):** ~41 minutes. That is 6 over our own 35-minute target, because Vin kept swipe as the only move control. It still fits the 45-minute build the rubric grades against, with 4 minutes of slack.
+
+| # | Feature | Covers | Why this tier | Min |
+|---|---|---|---|---|
+| 2 | Shift start (logo, tap your name) + End shift | R5 author, gating | R5 needs a tech name on every entry; no switcher, so this is the only way in | 3 |
+| 3 | Board: lane tabs, cards, chips, follow-up colors | R2, R6, Tier 2 assigned tech | Required; assignee chip is nearly free | 8 |
+| 4 | Intake form | R1 | Required | 6 |
+| 5 | Detail + edit (reuses form) | R3 edit | Required | 4 |
+| 6 | Log list, composer, "Last left off" card | R5, Tier 2 handoff | Required; handoff card is one extra view of data we already load | 5 |
+| 7 | Record contact | R6 reset | Required | 2 |
+| 8 | Swipe move (with swipe feel, see Motion) + gate + auto-assign + Take over + system log | R3 move, Tier 2 swipe | Moving is required; swipe is Vin's chosen move control | 11 |
+| 9 | Archive | R4 | Required | 2 |
+| | **Total** | | | **41** |
+
+**Bonus (in this order):**
+
+| Feature | Points | Why Bonus, why this rank | Min |
+|---|---|---|---|
+| Escalate to Morgan + Hand back, with avatar flip and badge stamp (demo step 5) | Tier 2 (cap already reached; demo step) | Not required, but demo step 5 needs it | 7 |
+| Confetti + success haptic on entering Complete, Reduce Motion fallback | Delight +3 | Cheapest route to +3 | 5 |
+| Expo share link (`eas update`), after recording | Shipped +3 | +3 for 5 min; done after recording so it can't eat build time | 5 |
+| Text / Email buttons opening the native composer, prefilled; records contact | Tier 3 (polish) | Serves the 48h rule directly; native composer avoids a paid SMS service | 4 |
+| Follow-ups tab: overdue sort, Apple filter, Ready for pickup | Tier 2 (polish) | Board colors already satisfy R6 | 6 |
+| Mark picked up | Edge case E4 shown | Plan already earns E4; this only shows it | 2 |
+| Search on board | Tier 3 (polish; "where is my computer?") | Answers a success criterion; feature cap already reached | 4 |
+| History: picked up + archived, Restore | Polish; shows E4 and R4 | R4 is met without it | 5 |
+| Realtime board | Polish | Single-simulator demo doesn't need it | 3 |
+| Local push pickup/overdue reminders | Tier 3 | Permission prompt mid-demo; 8 min | 8 |
+| Supabase Auth with roles | Tier 3 | 15 min; picker covers identity | 15 |
+| Mock customer updates: each lane change writes a `customer_update` log entry with the exact text the customer would receive ("Your MacBook Pro is now In Progress. Sam is working on it.") and shows an "Update sent" toast. Nothing is sent | Tier 3 customer notification (mock allowed) | Shows the idea with no provider setup | 3 |
+| Accessibility pass: VoiceOver labels on cards ("Jane Doe, MacBook Pro 14, Ready, contacted 2 hours ago"), swipe alternatives via accessibilityActions (Move to next/previous lane) since VoiceOver users can't swipe a card, timer state spoken as text not color alone, Dynamic Type on card text, 44pt touch targets, 4.5:1 contrast on chips | Polish; Delight discretion | Lane colors and swipe are the app's two inaccessible spots; this closes both | 6 |
+| More motion: list reflow, press scale, red-chip pulse, contact chip morph | Polish | Vin passed on these for now | 5 |
+
+Note: extra features cap at +6 (three features). Swipe, assigned tech and the handoff card reach that cap from the In list, so Bonus work targets Delight, Shipped and demo completeness.
+
+**Out (future work):** real automatic SMS/email on lane changes (Supabase database webhook → edge function → Twilio/Resend), customer opt-in captured at intake, customer-facing status page, camera/QR, metrics dashboard, standalone web app, TestFlight.
+
+## Build order
+
+Done during planning: Expo scaffold (`app/`), Supabase project, migration + seed (Alex, Sam, Morgan; Jane is entered live; Priya contacted 30h ago (amber); Tom 3 days ago (red); one Complete order 2 days uncollected; a "Test Order" duplicate of Priya to archive in step 8).
+
+1. Supabase client, types, data hooks. (2)
+2. Shift start + End shift. (3)
+3. Board with lanes, cards, chips. Check: seed shows green/amber/red. (8)
+4. Intake form → Ready. Check: Jane appears in Ready after restart. (6)
+5. Detail + edit. (4)
+6. Log + "Last left off" card. (5)
+7. Record contact. (2)
+8. Swipe move with swipe feel, gate, auto-assign, Take over, system log. Swipe gets no fallback by Vin's choice. (11)
+9. Archive. (2)
+10. Bonus list in order until 8:45.
+11. 8:45: Claude drives the simulator through the 8 demo steps while `xcrun simctl io booted recordVideo` records and logs each step's start time; captions are burned in afterward (see Demo script).
+12. After recording: `eas update` share link if time remains.
+
+## Demo script
+
+Recorded at 8:45. Claude drives the simulator while `xcrun simctl io booted recordVideo` records, and writes down the clock time at the start of each step. Target 3–4 minutes (cap 5).
+
+Captions (pipeline tested during planning): a Python/Pillow script renders one 1000×1080 caption card per step ("Step 1 of 8" + caption in 56pt). ffmpeg places the phone recording on the left of a 1920×1080 navy frame and overlays each card on the right with `enable='between(t,start,end)'` from the logged step times. This build of ffmpeg has no text/subtitle filters, so overlaying images is the route. Output: `demo.mp4`, checked for length and spot-checked frames.
+
+| Step | Acting as | Action | Caption |
+|---|---|---|---|
+| Intro | Alex | Shift start: tap Alex | Cougar Tech work orders, start of shift |
+| 1 | Alex | New order: Jane Doe, (801) 555-0142, jane.doe@example.com, Apple MacBook Pro 14", cracked screen, under warranty | Front desk takes in Jane's MacBook |
+| 2 | Alex | Board, Ready lane: Jane's card, green chip, Warranty chip | Jane's MacBook lands in Ready |
+| 3 | Alex | Swipe Jane to In Progress (auto-assigns Alex); open; add note "Display cable reseated, still flickers. Panel cracked at hinge." | Alex starts the job and logs a diagnosis |
+| 4 | Sam | End shift, Sam starts shift; open Jane; read "Last left off"; Take over; add note "Ordered replacement panel." | Shift change: Sam reads where Alex left off |
+| 5 | Sam → Morgan | Sam escalates to Morgan; End shift, Morgan starts shift; Apple filter on Follow-ups; Morgan adds note "Panel installed under warranty."; Hand back to Sam; End shift, Sam starts shift | Apple repair goes to Morgan, then back to Sam |
+| 6 | Sam | Board colors (green Jane, amber Priya, red Tom); Follow-ups list with Tom on top | Tom is past the 48-hour rule |
+| 7 | Sam | Swipe Jane to Contact Owner; Record contact (chip shows "Contacted just now", contact log entry); swipe to Complete (confetti) | Sam calls Jane, then marks it done |
+| 8 | Sam | Edit Priya's phone number; save; archive a seeded "Test Order"; open History to show it | Fix a typo, delete a mistake |
+| End | Sam | Board overview | Every order, one board |
+
+A step that breaks gets the caption "Step N: not built, see PLAN.md" and the take continues.
+
+## Submission
+
+- PLAN.md (with Deviations) and the mp4 to Learning Suite by 9:00.
+- GitHub (optional, ungraded): `git init` and commit locally during the build. Push to a new repo only after Vin approves, then paste the link in the submission comment.
+- Expo share link (Bonus): `eas update`; Expo CLI is logged in.
+
+## Subagents
+
+The build is one app with shared screens and a shared data layer, so most features run inline in one session; parallel writers would collide on the same files. Subagents fit where the work is independent:
+
+| When | Subagent | Model | Why it's independent |
+|---|---|---|---|
+| Planning | SQL migration + seed against the agreed schema | Sonnet | Only touches `supabase/`, no app code |
+| Build, while features finish | Caption card renderer + ffmpeg compose script, fed by a step-timing file | Sonnet | Touches only `demo/`, no app code |
+| Build, after R1–R6 | Web target check (`expo start --web`), report breakage | Sonnet | Read-only report; fixes happen inline |
+| Record | Run compose script, check length < 5 min, spot-check caption frames | Sonnet | Works on the video file only |
+
+Inline, not delegated: data layer, board, detail screen, swipe gestures, design artifact, `eas update` (needs Vin's Expo login).
+
+## Deviations
+
+(empty)
