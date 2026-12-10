@@ -28,11 +28,12 @@ work_orders
   customer_name        text  required
   phone                text  null      -- check: phone or email present
   email                text  null
-  device_make          text  required
+  device_type          enum(laptop, desktop, phone, tablet, other) default laptop
+  device_make          text  required  -- canonical name from device_makes
   device_model         text  required
   serial_number        text  null      -- optional; brief lists missing serials as a pain point
   problem              text  required
-  under_warranty       bool  required
+  under_warranty       bool  null      -- null = unverified (E23)
   lane                 enum(ready, in_progress, contact_owner, complete) default ready
   assigned_tech_id     uuid null -> technicians
   apple_escalated      bool default false
@@ -41,7 +42,12 @@ work_orders
   completed_at         timestamptz null -- set on entering Complete, cleared on leaving
   picked_up_at         timestamptz null -- Bonus: customer collected it
   archived_at          timestamptz null -- R4 soft delete
+  created_by           uuid null -> technicians  -- intake tech; trigger writes the check-in entry
   created_at, updated_at timestamptz
+
+device_makes
+  name                 text pk         -- unique on lower(name); new makes added at intake
+  created_at           timestamptz
 
 log_entries
   id                   uuid pk
@@ -109,7 +115,7 @@ Reanimated + react-native-gesture-handler + expo-haptics. Motion goes where tens
 **Follow-up timer**
 - Clock starts at intake: `last_contacted_at = created_at` (the customer was just at the desk).
 - Only a confirmed contact resets it: Record contact marked **Reached**, or a Text/Email the tech confirms was sent (E15). Unanswered calls log an attempt only. Notes and lane moves do not reset it.
-- Colors from time since `last_contacted_at`: green < 24h, amber 24–48h, red > 48h.
+- Colors from time since `last_contacted_at`: green under 24h, amber 24h to under 48h, red at 48h or more.
 - In Complete the contact chip is replaced by a neutral "2d since done" chip, and the order leaves the overdue list.
 - Uncollected Complete orders get a pickup reminder every 24h until `picked_up_at` is set (chip now; local push is Bonus).
 
@@ -151,6 +157,12 @@ Reanimated + react-native-gesture-handler + expo-haptics. Motion goes where tens
 | E15 | A call goes unanswered, or a text/email draft is canceled | Record contact asks **Reached** or **No answer**. No answer logs an attempt and leaves the timer alone. Text and Email open the composer, then ask "Sent?"; only **Sent** logs contact and resets the timer |
 | E16 | Repair finished before the customer is told | Moving to Complete asks "Has {first name} been told it's ready?". **Yes** records the contact, then completes. **Not yet** cancels the move. The 48h contact rule and the drop-off-to-pickup time stay separate measures |
 | E17 | Another tech tries to take over while Morgan owns an escalated repair | No **Take over** on an escalated order. Morgan hands back; the tech who escalated may **Cancel escalation**, which clears the flag and returns the order to them |
+| E18 | Tech swipes toward Complete, then picks **Not yet** | The card springs back to its lane; it also springs back if the save fails |
+| E19 | Customer was already told before the move to Complete | The prompt offers **Already recorded** when a contact exists after intake, so no duplicate entry is written. **Yes, record it** is only for a call made now |
+| E20 | The filtered device type leaves the board | The filter falls back to All when the selected type has no open orders |
+| E21 | Two devices log contacts out of order | The database sets `last_contacted_at` from the contact entry in the same insert (trigger keeps the latest). The client no longer writes it |
+| E22 | Intake insert succeeds but the response is lost, and the tech retries | The form keeps one intake id; retrying reuses it (insert ignores the duplicate). The check-in entry is written by a trigger in the same transaction |
+| E23 | Warranty not checked at drop-off | Three choices: **Unverified** (default), **Under warranty**, **Out of warranty**. `under_warranty` is null until verified |
 
 ## Scope
 
