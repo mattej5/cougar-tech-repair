@@ -119,6 +119,7 @@ Applies to every screen. The theme file owns all colors, so both modes come from
 | Setting | Behavior | Tier | Min |
 |---|---|---|---|
 | Dark mode | `useColorScheme` picks a light or dark palette from the theme. `app.json` `userInterfaceStyle` becomes `automatic`. Logo navy text becomes white on dark; lane, timer and warranty chips keep their hue with dark-safe tints. Status bar follows the mode | Bonus | 20 |
+| Appearance choice | The account menu (header avatar) gains Appearance. It opens System, Light, Dark, with the current one checked. The choice is saved on the device (AsyncStorage) and applied at launch with `Appearance.setColorScheme`. System is the default | Bonus | 10 |
 | Dynamic Type | Text scales with the iPhone text size setting, capped with `maxFontSizeMultiplier` (1.4 all text, 1.3 chips and lane tabs) so lane tabs and chips stay on screen. Rows grow in height instead of truncating; chip rows wrap | Bonus | 15 |
 | VoiceOver | Labels and roles on buttons, lane tabs, cards and chips (built) | In | 0 |
 | Reduce Motion | See E12 (built) | In | 0 |
@@ -188,6 +189,8 @@ Applies to every screen. The theme file owns all colors, so both modes come from
 | E24 | Phone is in dark mode | Every screen uses the dark palette. Timer colors (green, amber, red) keep 4.5:1 contrast on the dark card |
 | E25 | Text size at the largest accessibility setting | Lane tabs and chips stop growing at their cap; card text wraps to more lines; buttons grow taller, never clip |
 | E26 | Confetti and logo on a dark background | Confetti keeps navy and green, with navy swapped to light blue so it shows. The wordmark gets a dark-mode copy (navy letters recolored white, green kept); none exists yet |
+| E31 | Tech picks Dark, then the phone switches to light at sunset | The app stays dark until the tech picks System |
+| E32 | A different tech signs in on the same phone | Appearance belongs to the phone, not the tech, so it carries over |
 | E27 | Email typed with capitals or spaces | Trimmed and lowercased before matching. Field uses the email keyboard, no autocorrect, no auto-capitalize |
 | E28 | Email matches no technician | Inline error under the field: "No technician uses that email." Field keeps the text |
 | E29 | Two technicians share an email | Unique index on `lower(email)` prevents it |
