@@ -3,12 +3,13 @@ import { useState } from 'react';
 import { Alert, KeyboardAvoidingView, Linking, Modal, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import Animated, { FadeInDown, FlipInYLeft, ZoomIn } from 'react-native-reanimated';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import { SymbolView, type SFSymbol } from 'expo-symbols';
 
 import { addNote, escalate, handBack, markPickedUp, recordContact, takeOver } from '@/lib/actions';
 import { canAct, followUp, LANE_LABEL } from '@/lib/rules';
 import { useLog, useNow, useStore } from '@/lib/store';
 import type { LogEntry } from '@/lib/types';
-import { C } from '@/theme';
+import { C, CHIP } from '@/theme';
 import { Chip } from '@/ui/Chip';
 
 const time = (iso: string) => {
@@ -30,6 +31,7 @@ export default function Detail() {
   const [note, setNote] = useState('');
   const [contactOpen, setContactOpen] = useState(false);
   const [contactText, setContactText] = useState('');
+  const [contactAgo, setContactAgo] = useState(0);
   const o = orders.find((x) => x.id === id);
   if (!o || !me) return null;
 
@@ -50,12 +52,13 @@ export default function Detail() {
 
   const contact = () => {
     setContactText('');
+    setContactAgo(0);
     setContactOpen(true);
   };
   const saveContact = () => {
     const text = contactText.trim();
     setContactOpen(false);
-    run(() => recordContact(o, me, text));
+    run(() => recordContact(o, me, text, new Date(Date.now() - contactAgo * 60000)));
   };
 
   const message = (via: 'sms' | 'mail') => {
@@ -64,16 +67,30 @@ export default function Detail() {
     Linking.openURL(url).then(() => run(() => recordContact(o, me, via === 'sms' ? 'Texted customer' : 'Emailed customer')));
   };
 
-  const actions: { label: string; onPress: () => void }[] = [];
-  actions.push({ label: 'Record contact', onPress: contact });
-  if (o.phone) actions.push({ label: 'Text', onPress: () => message('sms') });
-  if (o.email) actions.push({ label: 'Email', onPress: () => message('mail') });
-  if (!mine) actions.push({ label: 'Take over', onPress: () => run(() => takeOver(o, me, techName(o.assigned_tech_id))) });
+  type Tone = 'plain' | 'go' | 'apple' | 'handoff';
+  const actions: { label: string; icon: SFSymbol; tone: Tone; onPress: () => void }[] = [];
+  actions.push({ label: 'Record contact', icon: 'phone.fill', tone: 'plain', onPress: contact });
+  if (o.phone) actions.push({ label: 'Text', icon: 'message.fill', tone: 'plain', onPress: () => message('sms') });
+  if (o.email) actions.push({ label: 'Email', icon: 'envelope.fill', tone: 'plain', onPress: () => message('mail') });
+  if (!mine) actions.push({ label: 'Take over', icon: 'person.crop.circle.badge.checkmark', tone: 'handoff', onPress: () => run(() => takeOver(o, me, techName(o.assigned_tech_id))) });
   if (isAssignee && !o.apple_escalated && !me.is_apple_certified && apple)
-    actions.push({ label: `Escalate to ${apple.name}`, onPress: () => run(() => escalate(o, me, apple)) });
+    actions.push({ label: `Escalate to ${apple.name}`, icon: 'apple.logo', tone: 'apple', onPress: () => run(() => escalate(o, me, apple)) });
   if (isAssignee && o.apple_escalated && me.is_apple_certified && o.escalated_from_tech_id)
-    actions.push({ label: `Hand back to ${techName(o.escalated_from_tech_id)}`, onPress: () => run(() => handBack(o, me, techName(o.escalated_from_tech_id))) });
-  if (o.lane === 'complete' && !o.picked_up_at) actions.push({ label: 'Mark picked up', onPress: () => run(async () => { await markPickedUp(o, me); router.back(); }) });
+    actions.push({ label: `Hand back to ${techName(o.escalated_from_tech_id)}`, icon: 'arrow.uturn.backward.circle.fill', tone: 'handoff', onPress: () => run(() => handBack(o, me, techName(o.escalated_from_tech_id))) });
+  if (o.lane === 'complete' && !o.picked_up_at) actions.push({ label: 'Mark picked up', icon: 'checkmark.circle.fill', tone: 'go', onPress: () => run(async () => { await markPickedUp(o, me); router.back(); }) });
+  const TONE: Record<Tone, { bg: string; border: string; fg: string }> = {
+    plain: { bg: C.card, border: C.border, fg: C.text },
+    go: { bg: '#16A34A', border: '#16A34A', fg: '#FFFFFF' },
+    apple: { bg: CHIP.apple.bg, border: '#FDBA74', fg: CHIP.apple.fg },
+    handoff: { bg: '#E0E7FF', border: '#A5B4FC', fg: '#3730A3' },
+  };
+  const ago = (min: number) => new Date(Date.now() - min * 60000);
+  const WHEN = [
+    { label: 'Just now', min: 0 },
+    { label: '15 min ago', min: 15 },
+    { label: '1 hr ago', min: 60 },
+    { label: '3 hr ago', min: 180 },
+  ].filter((w) => w.min === 0 || ago(w.min) > new Date(o.created_at));
 
   return (
     <SafeAreaView edges={['top']} style={s.root}>
@@ -128,8 +145,14 @@ export default function Detail() {
 
           <View style={s.actions}>
             {actions.map((a) => (
-              <Pressable key={a.label} onPress={a.onPress} accessibilityRole="button" style={({ pressed }) => [s.action, pressed && { transform: [{ scale: 0.97 }] }]}>
-                <Text style={s.actionText}>{a.label}</Text>
+              <Pressable
+                key={a.label}
+                onPress={a.onPress}
+                accessibilityRole="button"
+                accessibilityLabel={a.label}
+                style={({ pressed }) => [s.action, { backgroundColor: TONE[a.tone].bg, borderColor: TONE[a.tone].border }, pressed && { transform: [{ scale: 0.97 }] }]}>
+                <SymbolView name={a.icon} tintColor={TONE[a.tone].fg} size={18} />
+                <Text style={[s.actionText, { color: TONE[a.tone].fg }]}>{a.label}</Text>
               </Pressable>
             ))}
           </View>
@@ -179,6 +202,23 @@ export default function Detail() {
             style={s.sheetInput}
             accessibilityLabel={`What did you tell ${o.customer_name.split(' ')[0]}?`}
           />
+          {WHEN.length > 1 && (
+            <>
+              <Text style={[s.sheetLabel, { marginTop: 16 }]}>When</Text>
+            <View style={s.whenRow}>
+              {WHEN.map((w) => (
+                <Pressable
+                  key={w.min}
+                  onPress={() => setContactAgo(w.min)}
+                  accessibilityRole="button"
+                  accessibilityState={{ selected: contactAgo === w.min }}
+                  style={[s.when, contactAgo === w.min && s.whenOn]}>
+                  <Text style={[s.whenText, contactAgo === w.min && s.whenTextOn]}>{w.label}</Text>
+                </Pressable>
+              ))}
+            </View>
+            </>
+          )}
         </KeyboardAvoidingView>
       </Modal>
     </SafeAreaView>
@@ -191,6 +231,11 @@ const s = StyleSheet.create({
   sheetTitle: { fontSize: 17, fontWeight: '700', color: C.text },
   sheetBtn: { fontSize: 17, color: C.navy },
   sheetSave: { fontWeight: '700' },
+  whenRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
+  when: { paddingHorizontal: 12, height: 34, borderRadius: 17, borderWidth: 1, borderColor: C.border, backgroundColor: C.card, justifyContent: 'center' },
+  whenOn: { backgroundColor: C.navy, borderColor: C.navy },
+  whenText: { fontSize: 14, fontWeight: '600', color: C.text },
+  whenTextOn: { color: '#FFFFFF' },
   sheetLabel: { fontSize: 13, fontWeight: '600', color: C.muted, marginBottom: 8 },
   sheetInput: { minHeight: 160, maxHeight: 360, backgroundColor: C.card, borderRadius: 12, borderWidth: 1, borderColor: C.border, padding: 14, fontSize: 16, lineHeight: 22, color: C.text },
   root: { flex: 1, backgroundColor: C.bg },
@@ -210,7 +255,7 @@ const s = StyleSheet.create({
   handoffLabel: { fontSize: 11, fontWeight: '700', letterSpacing: 0.8, color: C.sky },
   handoffText: { fontSize: 15, lineHeight: 21, color: '#fff' },
   actions: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
-  action: { flexGrow: 1, flexBasis: '46%', height: 48, borderRadius: 12, borderWidth: 1, borderColor: C.border, backgroundColor: C.card, alignItems: 'center', justifyContent: 'center' },
+  action: { flexGrow: 1, flexBasis: '46%', height: 48, borderRadius: 12, borderWidth: 1, borderColor: C.border, backgroundColor: C.card, alignItems: 'center', justifyContent: 'center', flexDirection: 'row', gap: 8 },
   actionText: { fontSize: 14, fontWeight: '700', color: C.text },
   section: { fontSize: 12, fontWeight: '700', letterSpacing: 0.8, color: C.muted, marginTop: 4 },
   log: { backgroundColor: C.card, borderRadius: 14, paddingHorizontal: 14 },

@@ -257,4 +257,6 @@ Inline, not delegated: data layer, board, detail screen, swipe gestures, design 
 | Build | RLS is on with a permissive demo policy for the publishable key | No Auth yet; replace with role policies when Auth lands |
 | Demo | New-order form changed from full-screen to a sheet, and each form row focuses its input on tap | The full-screen form sat under the status bar |
 | Demo | Record contact changed from a one-line alert to a sheet with a multi-line box | Calls need room for more than one line |
+| Demo | Record contact takes a time (Just now, 15 min, 1 hr, 3 hr ago), limited to after intake; a backdated call never moves last-contacted backward | A call logged late would otherwise reset the 48-hour clock to the wrong time |
+| Demo | Detail actions get SF Symbols and tones: green Mark picked up, orange Apple escalation, indigo take over / hand back | Actions that change the order stand out from Text and Email |
 | Build | Not built: local push reminders, Supabase Auth, list-reflow and red-chip pulse motion, web target check | Lowest on the Bonus list |

@@ -2,8 +2,10 @@ import { LANE_LABEL } from './rules';
 import { supabase } from './supabase';
 import type { Lane, LogKind, Technician, WorkOrder } from './types';
 
-async function log(orderId: string, techId: string | null, kind: LogKind, note: string) {
-  const { error } = await supabase.from('log_entries').insert({ work_order_id: orderId, technician_id: techId, kind, note });
+async function log(orderId: string, techId: string | null, kind: LogKind, note: string, at?: Date) {
+  const row: Record<string, unknown> = { work_order_id: orderId, technician_id: techId, kind, note };
+  if (at) row.created_at = at.toISOString();
+  const { error } = await supabase.from('log_entries').insert(row);
   if (error) throw error;
 }
 
@@ -60,9 +62,10 @@ export async function addNote(o: WorkOrder, me: Technician, note: string) {
   await log(o.id, me.id, 'note', note);
 }
 
-export async function recordContact(o: WorkOrder, me: Technician, note: string) {
-  await update(o.id, { last_contacted_at: new Date().toISOString() });
-  await log(o.id, me.id, 'contact', note || 'Contacted customer');
+export async function recordContact(o: WorkOrder, me: Technician, note: string, at: Date = new Date()) {
+  const when = new Date(Math.max(at.getTime(), new Date(o.created_at).getTime()));
+  if (!o.last_contacted_at || when > new Date(o.last_contacted_at)) await update(o.id, { last_contacted_at: when.toISOString() });
+  await log(o.id, me.id, 'contact', note || 'Contacted customer', when);
 }
 
 export async function takeOver(o: WorkOrder, me: Technician, fromName: string) {
