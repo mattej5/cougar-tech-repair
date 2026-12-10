@@ -3,7 +3,7 @@ export type LogKind = 'note' | 'contact' | 'system' | 'customer_update';
 
 export type DeviceType = 'laptop' | 'desktop' | 'phone' | 'tablet' | 'other';
 
-export type Technician = { id: string; name: string; is_apple_certified: boolean };
+export type Technician = { id: string; name: string; is_apple_certified: boolean; email: string | null };
 
 export type WorkOrder = {
   id: string;

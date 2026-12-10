@@ -86,7 +86,7 @@ Journey: intake (Ready, clock starts) → swipe to In Progress (auto-assigns) + 
   - Assignee sees: swipe to move, Escalate to Morgan (if not already escalated), Record contact, Edit, Archive.
   - Non-assignee sees: Take over, add note, Record contact. Their swipe on that card does nothing (rubber-band pull, error haptic).
   - Morgan on an escalated order sees: Hand back.
-- There is no in-app user switcher. The header avatar opens one action, End shift, which returns to Shift start. The demo changes tech that way.
+- There is no in-app user switcher. The header avatar opens one action, End shift, which returns to Sign in. The demo changes tech that way.
 - No helper or instructional text on screens: no swipe hints, no sort explanations, no "phone or email required" until a save fails validation.
 
 ### Sign-in
@@ -318,4 +318,6 @@ Inline, not delegated: data layer, board, detail screen, swipe gestures, design 
 | Polish | App icon set to `cougar-app-icon.png` (adaptive and favicon variants alongside) | Shows in standalone builds; Expo Go keeps its own icon |
 | Demo | Video sped up 1.2x and framed in an iPhone outline | Raw take ran 5:40, over the 5:00 cap |
 | Polish | Built dark mode and Dynamic Type (E24-E26). Colors use iOS `DynamicColorIOS` in the theme file, so styles switch without re-rendering. Text cap is 1.4, not the planned 1.6 | At 1.6 the board title pushed the account pill off screen at the largest size |
+| Build | Shift start replaced by email sign-in (demo mode, E27-E30). `technicians.email` added and seeded. Magic-link mode is planned, not built | Vin asked for real sign-in; the demo keeps it to typing a tech email |
+| Demo | Video was recorded before dark mode, Dynamic Type and sign-in, so it shows the tech picker | No time to re-record before 9:00 |
 | Build | Not built: local push reminders, Supabase Auth, list-reflow and red-chip pulse motion, web target check | Lowest on the Bonus list |
