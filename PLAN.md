@@ -324,4 +324,6 @@ Inline, not delegated: data layer, board, detail screen, swipe gestures, design 
 | Build | Built the in-app Appearance choice (E31-E32) in the account menu |  Vin asked for an in-app setting, not only the iPhone one |
 | Build | Shift start replaced by email sign-in (demo mode, E27-E30). `technicians.email` added and seeded. Magic-link mode is planned, not built | Vin asked for real sign-in; the demo keeps it to typing a tech email |
 | Demo | v3 appends a 13 s clip: email sign-in and Appearance → Dark. The main take still shows the old tech picker. Dynamic Type is not in the video | No time to re-record the full take before 9:00; text size did not redraw live in the recording |
+| Demo | v4 (3:28) speeds up only idle stretches (freezedetect), at most 1.55x | The 3-5 minute window; v3 ran 4:56 with long waits between inputs |
+| Build | Android APK via EAS Build (`preview` profile, `com.cougartech.repair`). Dark mode stays light on Android (`DynamicColorIOS` is iOS-only) | APK requested; iPhone is the required platform |
 | Build | Not built: local push reminders, Supabase Auth, list-reflow and red-chip pulse motion, web target check | Lowest on the Bonus list |
