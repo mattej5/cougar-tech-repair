@@ -101,6 +101,17 @@ Reanimated + react-native-gesture-handler + expo-haptics. Motion goes where tens
 | Enter Complete | Confetti in logo navy and green + success haptic | Bonus | 4 |
 | Reduce Motion on | `useReducedMotion`: tilt, flip, stamp and confetti become fades; haptics stay | Bonus | 1 |
 
+## Accessibility
+
+Applies to every screen. The theme file owns all colors, so both modes come from one place.
+
+| Setting | Behavior | Tier | Min |
+|---|---|---|---|
+| Dark mode | `useColorScheme` picks a light or dark palette from the theme. `app.json` `userInterfaceStyle` becomes `automatic`. Logo navy text becomes white on dark; lane, timer and warranty chips keep their hue with dark-safe tints. Status bar follows the mode | Bonus | 20 |
+| Dynamic Type | Text scales with the iPhone text size setting, capped with `maxFontSizeMultiplier` (1.6 body, 1.3 chips and lane tabs) so lane tabs and chips stay on screen. Rows grow in height instead of truncating; chip rows wrap | Bonus | 15 |
+| VoiceOver | Labels and roles on buttons, lane tabs, cards and chips (built) | In | 0 |
+| Reduce Motion | See E12 (built) | In | 0 |
+
 ## Lane & timer rules
 
 **Moving cards**
@@ -163,6 +174,9 @@ Reanimated + react-native-gesture-handler + expo-haptics. Motion goes where tens
 | E21 | Two devices log contacts out of order | The database sets `last_contacted_at` from the contact entry in the same insert (trigger keeps the latest). The client no longer writes it |
 | E22 | Intake insert succeeds but the response is lost, and the tech retries | The form keeps one intake id; retrying reuses it (insert ignores the duplicate). The check-in entry is written by a trigger in the same transaction |
 | E23 | Warranty not checked at drop-off | Three choices: **Unverified** (default), **Under warranty**, **Out of warranty**. `under_warranty` is null until verified |
+| E24 | Phone is in dark mode | Every screen uses the dark palette. Timer colors (green, amber, red) keep 4.5:1 contrast on the dark card |
+| E25 | Text size at the largest accessibility setting | Lane tabs and chips stop growing at their cap; card text wraps to more lines; buttons grow taller, never clip |
+| E26 | Confetti and logo on a dark background | Confetti keeps navy and green, with navy swapped to light blue so it shows. The logo uses its light variant |
 
 ## Scope
 
