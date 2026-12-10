@@ -114,6 +114,7 @@ export default function OrderForm() {
     device_type: !f.device_type,
     device_make: !f.device_make.trim(),
     device_model: !f.device_model.trim(),
+    serial_number: !f.serial_number?.trim(),
     problem: !f.problem.trim(),
   };
   const invalid = Object.values(missing).some(Boolean);
@@ -197,7 +198,16 @@ export default function OrderForm() {
                 ))}
               </View>
             )}
-            <Field label="Serial number" value={f.serial_number ?? ''} onChange={set('serial_number')} />
+            <Field label="Serial number" value={f.serial_number ?? ''} onChange={set('serial_number')} error={tried && missing.serial_number} />
+            <View style={{ flexDirection: 'row', paddingTop: 10, paddingBottom: 12 }}>
+              <Pressable
+                accessibilityRole="button"
+                accessibilityState={{ selected: f.serial_number === 'Unreadable' }}
+                onPress={() => set('serial_number')('Unreadable')}
+                style={[s.choice, f.serial_number === 'Unreadable' && s.choiceOn]}>
+                <Text maxFontSizeMultiplier={1.3} style={[s.choiceText, f.serial_number === 'Unreadable' && s.choiceTextOn]}>Unreadable</Text>
+              </Pressable>
+            </View>
             <Field label="Problem" value={f.problem} onChange={set('problem')} multiline last error={tried && missing.problem} />
           </View>
           <View style={s.group}>
