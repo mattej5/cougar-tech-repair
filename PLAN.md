@@ -225,7 +225,7 @@ Captions (pipeline tested during planning): a Python/Pillow script renders one 1
 | 4 | Sam | End shift, Sam starts shift; open Jane; read "Last left off"; Take over; add note "Ordered replacement panel." | Shift change: Sam reads where Alex left off |
 | 5 | Sam → Morgan | Sam escalates to Morgan; End shift, Morgan starts shift; Apple filter on Follow-ups; Morgan adds note "Panel installed under warranty."; Hand back to Sam; End shift, Sam starts shift | Apple repair goes to Morgan, then back to Sam |
 | 6 | Sam | Board colors (green Jane, amber Priya, red Tom); Follow-ups list with Tom on top | Tom is past the 48-hour rule |
-| 7 | Sam | Swipe Jane to Contact Owner; Record contact (chip shows "Contacted just now", contact log entry); swipe to Complete (confetti) | Sam calls Jane, then marks it done |
+| 7 | Sam | Swipe Jane to Contact Owner; Record contact (chip shows "Contacted just now", contact log entry); swipe to Complete, confirm "Yes, record it" (confetti) | Sam calls Jane, then marks it done |
 | 8 | Sam | Edit Priya's phone number; save; archive a seeded "Test Order"; open History to show it | Fix a typo, delete a mistake |
 | End | Sam | Board overview | Every order, one board |
 
@@ -270,4 +270,6 @@ Inline, not delegated: data layer, board, detail screen, swipe gestures, design 
 | Polish | Make is a pick-list from a new `device_makes` table, ranked by how often the shop sees each make; "Other" adds a new make, matched case-insensitively | No hard-coded makes, no "dell" vs "Dell" duplicates |
 | Polish | Model shows up to four suggestions from past orders with the same type and make | Repeat devices need no typing |
 | Polish | Serial number stays optional | Dead devices, worn labels, and customers without the device in hand; a required field would collect "N/A" |
+| Polish | Built E15-E17: Record contact has Reached / No answer (no answer logs an attempt, timer unchanged); Text and Email ask "Sent?" before counting; moving to Complete asks whether the customer was told; no Take over on escalated orders, and the escalating tech gets Cancel escalation | Edge cases found after the build; the timer must only reset on real contact |
+| Polish | Demo step 7 gains the "Has Jane been told it's ready?" confirm | Follows from E16 |
 | Build | Not built: local push reminders, Supabase Auth, list-reflow and red-chip pulse motion, web target check | Lowest on the Bonus list |

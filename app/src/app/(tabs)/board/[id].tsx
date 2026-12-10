@@ -5,7 +5,7 @@ import Animated, { FadeInDown, FlipInYLeft, ZoomIn } from 'react-native-reanimat
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { SymbolView, type SFSymbol } from 'expo-symbols';
 
-import { addNote, escalate, handBack, markPickedUp, recordContact, takeOver } from '@/lib/actions';
+import { addNote, cancelEscalation, escalate, handBack, logAttempt, markPickedUp, recordContact, takeOver } from '@/lib/actions';
 import { canAct, followUp, LANE_LABEL } from '@/lib/rules';
 import { useLog, useNow, useStore } from '@/lib/store';
 import type { LogEntry } from '@/lib/types';
@@ -32,6 +32,7 @@ export default function Detail() {
   const [contactOpen, setContactOpen] = useState(false);
   const [contactText, setContactText] = useState('');
   const [contactAgo, setContactAgo] = useState(0);
+  const [reached, setReached] = useState(true);
   const o = orders.find((x) => x.id === id);
   if (!o || !me) return null;
 
@@ -53,18 +54,25 @@ export default function Detail() {
   const contact = () => {
     setContactText('');
     setContactAgo(0);
+    setReached(true);
     setContactOpen(true);
   };
   const saveContact = () => {
     const text = contactText.trim();
     setContactOpen(false);
-    run(() => recordContact(o, me, text, new Date(Date.now() - contactAgo * 60000)));
+    const at = new Date(Date.now() - contactAgo * 60000);
+    run(() => (reached ? recordContact(o, me, text, at) : logAttempt(o, me, text, at)));
   };
 
   const message = (via: 'sms' | 'mail') => {
     const body = `Hi ${o.customer_name.split(' ')[0]}, this is ${me.name} at Cougar Tech Repair about your ${o.device_make} ${o.device_model}: `;
     const url = via === 'sms' ? `sms:${o.phone}&body=${encodeURIComponent(body)}` : `mailto:${o.email}?subject=${encodeURIComponent('Your repair at Cougar Tech')}&body=${encodeURIComponent(body)}`;
-    Linking.openURL(url).then(() => run(() => recordContact(o, me, via === 'sms' ? 'Texted customer' : 'Emailed customer')));
+    Linking.openURL(url).then(() =>
+      Alert.alert(via === 'sms' ? 'Was the text sent?' : 'Was the email sent?', undefined, [
+        { text: 'Not sent', style: 'cancel' },
+        { text: 'Sent', onPress: () => run(() => recordContact(o, me, via === 'sms' ? 'Texted customer' : 'Emailed customer')) },
+      ]),
+    );
   };
 
   type Tone = 'plain' | 'go' | 'apple' | 'handoff';
@@ -72,7 +80,9 @@ export default function Detail() {
   actions.push({ label: 'Record contact', icon: 'phone.fill', tone: 'plain', onPress: contact });
   if (o.phone) actions.push({ label: 'Text', icon: 'message.fill', tone: 'plain', onPress: () => message('sms') });
   if (o.email) actions.push({ label: 'Email', icon: 'envelope.fill', tone: 'plain', onPress: () => message('mail') });
-  if (!mine) actions.push({ label: 'Take over', icon: 'person.crop.circle.badge.checkmark', tone: 'handoff', onPress: () => run(() => takeOver(o, me, techName(o.assigned_tech_id))) });
+  if (o.apple_escalated && !isAssignee && o.escalated_from_tech_id === me.id)
+    actions.push({ label: 'Cancel escalation', icon: 'arrow.uturn.backward.circle.fill', tone: 'handoff', onPress: () => run(() => cancelEscalation(o, me)) });
+  if (!mine && !o.apple_escalated) actions.push({ label: 'Take over', icon: 'person.crop.circle.badge.checkmark', tone: 'handoff', onPress: () => run(() => takeOver(o, me, techName(o.assigned_tech_id))) });
   if (isAssignee && !o.apple_escalated && !me.is_apple_certified && apple)
     actions.push({ label: `Escalate to ${apple.name}`, icon: 'apple.logo', tone: 'apple', onPress: () => run(() => escalate(o, me, apple)) });
   if (isAssignee && o.apple_escalated && me.is_apple_certified && o.escalated_from_tech_id)
@@ -192,7 +202,22 @@ export default function Detail() {
               <Text style={[s.sheetBtn, s.sheetSave]}>Save</Text>
             </Pressable>
           </View>
-          <Text style={s.sheetLabel}>What did you tell {o.customer_name.split(' ')[0]}?</Text>
+          <View style={[s.whenRow, { marginBottom: 16 }]}>
+            {[
+              { label: 'Reached', on: true },
+              { label: 'No answer', on: false },
+            ].map((r) => (
+              <Pressable
+                key={r.label}
+                onPress={() => setReached(r.on)}
+                accessibilityRole="radio"
+                accessibilityState={{ selected: reached === r.on }}
+                style={[s.when, reached === r.on && s.whenOn]}>
+                <Text style={[s.whenText, reached === r.on && s.whenTextOn]}>{r.label}</Text>
+              </Pressable>
+            ))}
+          </View>
+          <Text style={s.sheetLabel}>{reached ? `What did you tell ${o.customer_name.split(' ')[0]}?` : 'Note'}</Text>
           <TextInput
             value={contactText}
             onChangeText={setContactText}

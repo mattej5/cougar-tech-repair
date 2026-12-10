@@ -180,7 +180,7 @@ export default function OrderForm() {
               <Choices label="Make" options={makeOptions} value={makeChoice} onChange={pickMake} error={tried && missing.device_make && !otherMake} />
             </View>
             {otherMake && <Field label="Other make" value={f.device_make} onChange={set('device_make')} error={tried && missing.device_make} />}
-            <Field label="Model" value={f.device_model} onChange={set('device_model')} error={tried && missing.device_model} last={models.length === 0} />
+            <Field label="Model" value={f.device_model} onChange={set('device_model')} error={tried && missing.device_model} last={models.length > 0} />
             {models.length > 0 && (
               <View style={[s.choices, s.fieldLine, { paddingBottom: 12, paddingTop: 0 }]}>
                 {models.map((m) => (

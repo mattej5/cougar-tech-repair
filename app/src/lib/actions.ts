@@ -78,6 +78,15 @@ export async function escalate(o: WorkOrder, me: Technician, apple: Technician) 
   await log(o.id, me.id, 'system', `Escalated to ${apple.name} (Apple-certified)`);
 }
 
+export async function logAttempt(o: WorkOrder, me: Technician, note: string, at: Date = new Date()) {
+  await log(o.id, me.id, 'system', `Call attempt, no answer${note ? `: ${note}` : ''}`, at);
+}
+
+export async function cancelEscalation(o: WorkOrder, me: Technician) {
+  await update(o.id, { apple_escalated: false, assigned_tech_id: me.id, escalated_from_tech_id: null });
+  await log(o.id, me.id, 'system', `${me.name} cancelled the Apple escalation`);
+}
+
 export async function handBack(o: WorkOrder, me: Technician, toName: string) {
   await update(o.id, { apple_escalated: false, assigned_tech_id: o.escalated_from_tech_id, escalated_from_tech_id: null });
   await log(o.id, me.id, 'system', `Handed back to ${toName}`);

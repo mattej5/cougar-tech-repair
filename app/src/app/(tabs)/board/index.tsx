@@ -5,7 +5,7 @@ import { ActionSheetIOS, Alert, Platform, Pressable, ScrollView, StyleSheet, Tex
 import Animated, { LinearTransition, ZoomIn } from 'react-native-reanimated';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
-import { moveLane } from '@/lib/actions';
+import { moveLane, recordContact } from '@/lib/actions';
 import { canAct, DEVICE_TYPES, isOpen, LANES, LANE_SHORT, neighborLane } from '@/lib/rules';
 import { SymbolView } from 'expo-symbols';
 import { useNow, useStore } from '@/lib/store';
@@ -43,10 +43,24 @@ export default function Board() {
     else Alert.alert(me?.name ?? '', undefined, [{ text: 'End shift', style: 'destructive', onPress: end }, { text: 'Cancel', style: 'cancel' }]);
   };
 
-  const move = async (o: WorkOrder, dir: 1 | -1) => {
+  const move = async (o: WorkOrder, dir: 1 | -1, told = false) => {
     const to = neighborLane(o.lane, dir);
     if (!to || !me) return;
     setAim(null);
+    if (to === 'complete' && !told) {
+      const first = o.customer_name.split(' ')[0];
+      Alert.alert(`Has ${first} been told it's ready?`, undefined, [
+        { text: 'Not yet', style: 'cancel' },
+        {
+          text: 'Yes, record it',
+          onPress: async () => {
+            await recordContact(o, me, `Told ${first} it's ready for pickup`);
+            move(o, dir, true);
+          },
+        },
+      ]);
+      return;
+    }
     const assignee = !o.assigned_tech_id && to === 'in_progress' ? me.id : o.assigned_tech_id;
     patchLocal(o.id, { lane: to, assigned_tech_id: assignee, completed_at: to === 'complete' ? new Date().toISOString() : null });
     if (to === 'complete') celebrate();
