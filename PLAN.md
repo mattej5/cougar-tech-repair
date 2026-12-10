@@ -176,7 +176,7 @@ Applies to every screen. The theme file owns all colors, so both modes come from
 | E23 | Warranty not checked at drop-off | Three choices: **Unverified** (default), **Under warranty**, **Out of warranty**. `under_warranty` is null until verified |
 | E24 | Phone is in dark mode | Every screen uses the dark palette. Timer colors (green, amber, red) keep 4.5:1 contrast on the dark card |
 | E25 | Text size at the largest accessibility setting | Lane tabs and chips stop growing at their cap; card text wraps to more lines; buttons grow taller, never clip |
-| E26 | Confetti and logo on a dark background | Confetti keeps navy and green, with navy swapped to light blue so it shows. The logo uses its light variant |
+| E26 | Confetti and logo on a dark background | Confetti keeps navy and green, with navy swapped to light blue so it shows. The wordmark gets a dark-mode copy (navy letters recolored white, green kept); none exists yet |
 
 ## Scope
 
