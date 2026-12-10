@@ -176,7 +176,7 @@ Applies to every screen. The theme file owns all colors, so both modes come from
 | E14 | Which changes notify the customer? | Lane changes only, naming the current assignee. Reassignments, escalations and notes stay internal |
 | 11 | Demo captions | Burned into the video afterward, not an in-app banner, so the app has no demo-only UI. Deviates from the brief's suggested "seed + caption banner" first step on purpose |
 | E12 | User has iPhone Reduce Motion on | Motion swaps to fades; haptics stay |
-| E11 | Serial number missing at intake | Optional field; blank is allowed so the intake line isn't held up by a dead laptop that won't show its serial |
+| E11 | Serial number missing at intake | Required. An **Unreadable** chip under the field records "Unreadable" for a dead device or worn label, so a missing serial is a recorded fact, not a blank (changed on exam day, see Deviations) |
 | E15 | A call goes unanswered, or a text/email draft is canceled | Record contact asks **Reached** or **No answer**. No answer logs an attempt and leaves the timer alone. Text and Email open the composer, then ask "Sent?"; only **Sent** logs contact and resets the timer |
 | E16 | Repair finished before the customer is told | Moving to Complete asks "Has {first name} been told it's ready?". **Yes** records the contact, then completes. **Not yet** cancels the move. The 48h contact rule and the drop-off-to-pickup time stay separate measures |
 | E17 | Another tech tries to take over while Morgan owns an escalated repair | No **Take over** on an escalated order. Morgan hands back; the tech who escalated may **Cancel escalation**, which clears the flag and returns the order to them |
