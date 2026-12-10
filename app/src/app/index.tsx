@@ -15,8 +15,8 @@ export default function SignIn() {
   const [error, setError] = useState('');
   if (me) return <Redirect href="/board" />;
 
-  const submit = async () => {
-    const e = email.trim().toLowerCase();
+  const submit = async (typed?: string) => {
+    const e = (typed ?? email).trim().toLowerCase();
     if (!e) return;
     const t = techs.find((x) => x.email?.toLowerCase() === e);
     if (!t) return setError('No technician uses that email.');
@@ -40,7 +40,7 @@ export default function SignIn() {
             setEmail(v);
             if (error) setError('');
           }}
-          onSubmitEditing={submit}
+          onSubmitEditing={(ev) => submit(ev.nativeEvent.text)}
           placeholder="Work email"
           placeholderTextColor={C.placeholder}
           keyboardType="email-address"
@@ -59,7 +59,7 @@ export default function SignIn() {
         )}
         <Pressable
           accessibilityRole="button"
-          onPress={submit}
+          onPress={() => submit()}
           style={({ pressed }) => [s.btn, pressed && { transform: [{ scale: 0.98 }] }]}>
           <Text maxFontSizeMultiplier={1.4} style={s.btnText}>Sign in</Text>
         </Pressable>
