@@ -66,7 +66,7 @@ log_entries
 
 Mockups: [Cougar Tech Repair: main screens](https://claude.ai/artifact/Ezq4ygTJTfP3bupdA7Cvhp)
 
-Three bottom tabs (Board, Follow-ups, History), shown on every screen after Shift start except the intake form. Order detail is pushed inside the Board tab and keeps the tab bar. New order and Edit open as a full-screen modal form with Cancel and Save, which hides the tab bar (iOS convention). Each screen has a standard header only (Board: logo, title, avatar). The app has no demo UI; captions are added to the video afterward.
+Three bottom tabs (Board, Follow-ups, History), shown on every screen after Sign in except the intake form. Order detail is pushed inside the Board tab and keeps the tab bar. New order and Edit open as a full-screen modal form with Cancel and Save, which hides the tab bar (iOS convention). Each screen has a standard header only (Board: logo, title, avatar). The app has no demo UI; captions are added to the video afterward.
 
 1. **Board** (R2, R3 move, R6 colors): tech picker pill ("acting as"), 4-segment lane control with counts, cards show customer, device, problem, warranty chip, assignee chip, follow-up chip. Swipe a card right/left to move it one lane. "New order" button.
 2. **New work order** (R1): name, phone, email, make, model, serial (optional), problem, warranty toggle. Saves into Ready.
@@ -76,7 +76,7 @@ Three bottom tabs (Board, Follow-ups, History), shown on every screen after Shif
 6. **Search** (Bonus): search field on the Board filters cards across all lanes by customer name, phone or device.
 7. **History** (Bonus): third tab; picked-up orders (with drop-off to pickup time against the 48h goal) and archived orders with Restore.
 
-Brand: logo navy (~#002E5D) is the primary/accent color; logo green stays in the wordmark only, so it never reads as a timer state. Wordmark on Shift start (full width) and small above the Board title.
+Brand: logo navy (~#002E5D) is the primary/accent color; logo green stays in the wordmark only, so it never reads as a timer state. Wordmark on Sign in (full width) and small above the Board title.
 
 Journey: intake (Ready, clock starts) → swipe to In Progress (auto-assigns) + diagnostic note → shift change: Sam takes over, adds note → escalate to Morgan, Morgan hands back → swipe to Contact Owner → Record contact (timer resets) → swipe to Complete (confetti) → Mark picked up.
 
@@ -91,7 +91,7 @@ Journey: intake (Ready, clock starts) → swipe to In Progress (auto-assigns) + 
 
 ### Sign-in
 
-Shift start becomes an email sign-in. `EXPO_PUBLIC_AUTH_MODE` picks the mode.
+Shift start becomes an email sign-in. Only demo mode exists in code; link mode would be switched on by an `EXPO_PUBLIC_AUTH_MODE` setting when it is built.
 
 | Mode | Behavior |
 |---|---|
