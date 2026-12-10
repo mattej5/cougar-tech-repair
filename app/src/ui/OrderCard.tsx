@@ -1,4 +1,5 @@
 import * as Haptics from 'expo-haptics';
+import { useRef } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { GestureDetector, usePanGesture } from 'react-native-gesture-handler';
 import Animated, {
@@ -36,6 +37,10 @@ export function OrderCard({ order, now, assignee, canMove, canLeft, canRight, on
   const aimed = useSharedValue(0);
   const reduce = useReducedMotion();
   const f = followUp(order, now);
+  const panAt = useRef(0);
+  const markPan = () => {
+    panAt.current = Date.now();
+  };
 
   const tick = (dir: 1 | -1 | 0) => {
     onAim(dir);
@@ -46,6 +51,9 @@ export function OrderCard({ order, now, assignee, canMove, canLeft, canRight, on
   const pan = usePanGesture({
     activeOffsetX: [-14, 14],
     failOffsetY: [-12, 12],
+    onActivate: () => {
+      scheduleOnRN(markPan);
+    },
     onUpdate: (e) => {
       const allowedDir = (e.translationX > 0 && canRight) || (e.translationX < 0 && canLeft);
       tx.value = canMove && allowedDir ? e.translationX : e.translationX * 0.2;
@@ -56,6 +64,7 @@ export function OrderCard({ order, now, assignee, canMove, canLeft, canRight, on
       }
     },
     onDeactivate: (e) => {
+      scheduleOnRN(markPan);
       const dir = aimed.value as 1 | -1 | 0;
       aimed.value = 0;
       if (dir !== 0) {
@@ -81,7 +90,9 @@ export function OrderCard({ order, now, assignee, canMove, canLeft, canRight, on
     <GestureDetector gesture={pan}>
       <Animated.View style={style}>
         <Pressable
-          onPress={onPress}
+          onPress={() => {
+            if (Date.now() - panAt.current > 350) onPress();
+          }}
           accessibilityRole="button"
           accessibilityLabel={a11y}
           accessibilityActions={[

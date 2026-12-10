@@ -247,4 +247,12 @@ Inline, not delegated: data layer, board, detail screen, swipe gestures, design 
 
 ## Deviations
 
-(empty)
+| When | Change | Why |
+|---|---|---|
+| Build | Built most Bonus items alongside the In list (escalate/hand back, confetti, Text/Email, Follow-ups, History, Mark picked up, search, realtime, mock customer updates, VoiceOver labels and swipe actions, Reduce Motion) | Each one was a few lines once the shared data layer and detail screen existed; the In list finished early |
+| Build | Edit and Delete live on one form; Delete is a soft archive with a confirm, then the order shows under History > Deleted with Restore | Matches R4 and E4 without a separate screen |
+| Build | Taps that end a swipe are ignored | Lifting a finger after a swipe also opened the order |
+| Build | `supabase/reset-demo.sql` re-seeds orders and logs before each recording take | Test runs change the data; every take starts from the same board |
+| Build | Logo white background made transparent with ffmpeg | The white box showed on the grey screen background |
+| Build | RLS is on with a permissive demo policy for the publishable key | No Auth yet; replace with role policies when Auth lands |
+| Build | Not built: local push reminders, Supabase Auth, list-reflow and red-chip pulse motion, web target check | Lowest on the Bonus list |
