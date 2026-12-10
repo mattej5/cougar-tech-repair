@@ -1,5 +1,6 @@
+import type React from 'react';
 import { useLocalSearchParams, useRouter } from 'expo-router';
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { Alert, KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, Switch, Text, TextInput, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
@@ -8,10 +9,12 @@ import { useStore } from '@/lib/store';
 import { C } from '@/theme';
 
 function Field(props: { label: string; value: string; onChange: (v: string) => void; last?: boolean; multiline?: boolean; keyboard?: 'phone-pad' | 'email-address'; error?: boolean }) {
+  const ref = useRef<React.ComponentRef<typeof TextInput>>(null);
   return (
-    <View style={[s.field, !props.last && s.fieldLine]}>
+    <Pressable onPress={() => ref.current?.focus()} accessible={false} style={[s.field, !props.last && s.fieldLine]}>
       <Text style={[s.label, props.error && { color: C.red }]}>{props.label}</Text>
       <TextInput
+        ref={ref}
         value={props.value}
         onChangeText={props.onChange}
         accessibilityLabel={props.label}
@@ -20,7 +23,7 @@ function Field(props: { label: string; value: string; onChange: (v: string) => v
         multiline={props.multiline}
         style={[s.input, props.multiline && { minHeight: 48 }]}
       />
-    </View>
+    </Pressable>
   );
 }
 
@@ -85,7 +88,7 @@ export default function OrderForm() {
     ]);
 
   return (
-    <SafeAreaView style={s.root}>
+    <SafeAreaView edges={['bottom']} style={s.root}>
       <View style={s.nav}>
         <Pressable onPress={() => router.back()} accessibilityRole="button" style={s.navBtn}>
           <Text style={s.navText}>Cancel</Text>
@@ -137,7 +140,7 @@ export default function OrderForm() {
 
 const s = StyleSheet.create({
   root: { flex: 1, backgroundColor: C.bg },
-  nav: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 8 },
+  nav: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 8, paddingTop: 10 },
   navBtn: { minWidth: 64, height: 44, justifyContent: 'center', paddingHorizontal: 8 },
   navText: { fontSize: 16, color: C.navy, fontWeight: '600' },
   title: { fontSize: 18, fontWeight: '800', color: C.text },

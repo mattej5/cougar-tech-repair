@@ -19,7 +19,7 @@ function Root() {
     <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: C.bg } }}>
       <Stack.Screen name="index" />
       <Stack.Screen name="(tabs)" options={{ animation: 'fade' }} />
-      <Stack.Screen name="order-form" options={{ presentation: 'fullScreenModal' }} />
+      <Stack.Screen name="order-form" options={{ presentation: 'modal' }} />
     </Stack>
   );
 }
