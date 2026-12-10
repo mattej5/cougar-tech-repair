@@ -50,3 +50,11 @@ export function neighborLane(lane: Lane, dir: 1 | -1): Lane | null {
   const i = LANES.indexOf(lane) + dir;
   return i >= 0 && i < LANES.length ? LANES[i] : null;
 }
+
+export const DEVICE_TYPES = [
+  { value: 'laptop', label: 'Laptop', icon: 'laptopcomputer' },
+  { value: 'desktop', label: 'Desktop', icon: 'desktopcomputer' },
+  { value: 'phone', label: 'Phone', icon: 'iphone' },
+  { value: 'tablet', label: 'Tablet', icon: 'ipad' },
+  { value: 'other', label: 'Other', icon: 'cpu' },
+] as const;

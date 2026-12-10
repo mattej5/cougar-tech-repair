@@ -16,7 +16,7 @@ async function update(id: string, patch: Partial<WorkOrder>) {
 
 export type OrderInput = Pick<
   WorkOrder,
-  'customer_name' | 'phone' | 'email' | 'device_make' | 'device_model' | 'serial_number' | 'problem' | 'under_warranty'
+  'customer_name' | 'phone' | 'email' | 'device_type' | 'device_make' | 'device_model' | 'serial_number' | 'problem' | 'under_warranty'
 >;
 
 export async function createOrder(input: OrderInput, me: Technician) {
@@ -96,4 +96,14 @@ export async function restore(o: WorkOrder, me: Technician) {
 export async function markPickedUp(o: WorkOrder, me: Technician) {
   await update(o.id, { picked_up_at: new Date().toISOString() });
   await log(o.id, me.id, 'system', 'Picked up by customer');
+}
+
+export async function loadMakes(): Promise<string[]> {
+  const { data, error } = await supabase.from('device_makes').select('name');
+  if (error) throw error;
+  return data.map((r) => r.name as string);
+}
+
+export async function rememberMake(name: string) {
+  await supabase.from('device_makes').upsert({ name }, { onConflict: 'name', ignoreDuplicates: true });
 }

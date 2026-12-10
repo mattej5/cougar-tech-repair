@@ -261,4 +261,8 @@ Inline, not delegated: data layer, board, detail screen, swipe gestures, design 
 | Demo | Detail actions get SF Symbols and tones: green Mark picked up, orange Apple escalation, indigo take over / hand back | Actions that change the order stand out from Text and Email |
 | Build | No in-app demo caption banner; captions are burned into the video with ffmpeg | Keeps the app UI clean; the video carries the step captions |
 | Demo | Expo share link published with EAS Update (runtime `exposdk:58.0.0`, branch `main`) | Shipped-build bonus |
+| Polish | Added required Device type (Laptop, Desktop, Phone, Tablet, Other) with a board filter | Filtering by type without typing; type is a fixed list because filters and icons depend on it |
+| Polish | Make is a pick-list from a new `device_makes` table, ranked by how often the shop sees each make; "Other" adds a new make, matched case-insensitively | No hard-coded makes, no "dell" vs "Dell" duplicates |
+| Polish | Model shows up to four suggestions from past orders with the same type and make | Repeat devices need no typing |
+| Polish | Serial number stays optional | Dead devices, worn labels, and customers without the device in hand; a required field would collect "N/A" |
 | Build | Not built: local push reminders, Supabase Auth, list-reflow and red-chip pulse motion, web target check | Lowest on the Bonus list |

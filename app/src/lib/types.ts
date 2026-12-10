@@ -1,6 +1,8 @@
 export type Lane = 'ready' | 'in_progress' | 'contact_owner' | 'complete';
 export type LogKind = 'note' | 'contact' | 'system' | 'customer_update';
 
+export type DeviceType = 'laptop' | 'desktop' | 'phone' | 'tablet' | 'other';
+
 export type Technician = { id: string; name: string; is_apple_certified: boolean };
 
 export type WorkOrder = {
@@ -8,6 +10,7 @@ export type WorkOrder = {
   customer_name: string;
   phone: string | null;
   email: string | null;
+  device_type: DeviceType;
   device_make: string;
   device_model: string;
   serial_number: string | null;

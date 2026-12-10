@@ -6,9 +6,10 @@ import Animated, { LinearTransition, ZoomIn } from 'react-native-reanimated';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { moveLane } from '@/lib/actions';
-import { canAct, isOpen, LANES, LANE_SHORT, neighborLane } from '@/lib/rules';
+import { canAct, DEVICE_TYPES, isOpen, LANES, LANE_SHORT, neighborLane } from '@/lib/rules';
+import { SymbolView } from 'expo-symbols';
 import { useNow, useStore } from '@/lib/store';
-import type { Lane, WorkOrder } from '@/lib/types';
+import type { DeviceType, Lane, WorkOrder } from '@/lib/types';
 import { C } from '@/theme';
 import { celebrate } from '@/ui/Confetti';
 import { OrderCard } from '@/ui/OrderCard';
@@ -20,6 +21,7 @@ export default function Board() {
   const [lane, setLane] = useState<Lane>('ready');
   const [aim, setAim] = useState<Lane | null>(null);
   const [q, setQ] = useState('');
+  const [type, setType] = useState<DeviceType | null>(null);
 
   const open = useMemo(() => orders.filter(isOpen), [orders]);
   const query = q.trim().toLowerCase();
@@ -28,7 +30,8 @@ export default function Board() {
     [o.customer_name, o.phone, o.email, o.device_make, o.device_model, o.serial_number, techName(o.assigned_tech_id)]
       .filter(Boolean)
       .some((v) => v!.toLowerCase().includes(query));
-  const visible = open.filter((o) => (query ? matches(o) : o.lane === lane));
+  const types = DEVICE_TYPES.filter((t) => open.some((o) => o.device_type === t.value));
+  const visible = open.filter((o) => (!type || o.device_type === type) && (query ? matches(o) : o.lane === lane));
 
   const account = () => {
     const end = () => {
@@ -75,10 +78,28 @@ export default function Board() {
         <Text style={s.searchIcon}>⌕</Text>
         <TextInput value={q} onChangeText={setQ} placeholder="Customer, phone or device" placeholderTextColor="#64748B" style={s.searchInput} accessibilityLabel="Search orders" clearButtonMode="while-editing" autoCorrect={false} />
       </View>
+      {types.length > 1 && (
+        <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={s.types} style={{ flexGrow: 0 }}>
+          {[{ value: null, label: 'All', icon: null }, ...types].map((t) => {
+            const on = type === t.value;
+            return (
+              <Pressable
+                key={t.label}
+                onPress={() => setType(t.value as DeviceType | null)}
+                accessibilityRole="button"
+                accessibilityState={{ selected: on }}
+                style={[s.type, on && s.typeOn]}>
+                {t.icon && <SymbolView name={t.icon as any} size={15} tintColor={on ? '#FFFFFF' : C.text} />}
+                <Text style={[s.typeText, on && s.typeTextOn]}>{t.label}</Text>
+              </Pressable>
+            );
+          })}
+        </ScrollView>
+      )}
       {!query && (
         <View style={s.segment} accessibilityRole="tablist">
           {LANES.map((l) => {
-            const n = open.filter((o) => o.lane === l).length;
+            const n = open.filter((o) => o.lane === l && (!type || o.device_type === type)).length;
             const on = l === lane;
             return (
               <Pressable
@@ -97,7 +118,7 @@ export default function Board() {
         </View>
       )}
       <ScrollView contentContainerStyle={s.list}>
-        {visible.length === 0 && <Text style={s.empty}>{query ? 'No matching orders' : 'No orders in this lane'}</Text>}
+        {visible.length === 0 && <Text style={s.empty}>{query || type ? 'No matching orders' : 'No orders in this lane'}</Text>}
         {visible.map((o) => {
           const mine = canAct(o, me);
           return (
@@ -135,6 +156,11 @@ const s = StyleSheet.create({
   meDotText: { color: '#fff', fontSize: 13, fontWeight: '700' },
   meName: { fontSize: 15, fontWeight: '600', color: C.text },
   search: { marginHorizontal: 16, height: 44, borderRadius: 12, backgroundColor: C.card, borderWidth: 1, borderColor: C.border, flexDirection: 'row', alignItems: 'center', paddingHorizontal: 12, gap: 8 },
+  types: { paddingHorizontal: 16, gap: 8, paddingTop: 10 },
+  type: { height: 34, paddingHorizontal: 12, borderRadius: 17, borderWidth: 1, borderColor: C.border, backgroundColor: C.card, flexDirection: 'row', alignItems: 'center', gap: 6 },
+  typeOn: { backgroundColor: C.navy, borderColor: C.navy },
+  typeText: { fontSize: 14, fontWeight: '600', color: C.text },
+  typeTextOn: { color: '#FFFFFF' },
   searchIcon: { fontSize: 18, color: C.muted },
   searchInput: { flex: 1, fontSize: 15, color: C.text },
   segment: { flexDirection: 'row', marginHorizontal: 16, marginTop: 10, backgroundColor: C.segment, borderRadius: 12, padding: 4, gap: 4 },
