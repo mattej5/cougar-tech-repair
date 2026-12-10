@@ -11,7 +11,7 @@ The Cougar Tech repair desk tracks every repair on a handwritten form pinned to 
 | Expo SDK 58 + React Native + TypeScript + Expo Router | Fastest stack for us; runs in the iOS Simulator and Expo Go; an Expo share link earns the Shipped bonus. iPhone is the target. |
 | Supabase Postgres, project `cougar-tech-repair` (us-west-1) | Real database that survives restart and shows the same board on every device, so the front desk can answer "where's my laptop?" Created, migrated and seeded with the Supabase CLI during planning, so the 45 build minutes are features only. |
 | Supabase Realtime (Bonus) | One channel; board refetches on any change. Two simulators show a move live. |
-| Who-am-I: Shift start screen (tap your name), stored on device; header avatar opens End shift | Supabase Auth is Tier 3 Bonus. `technicians.user_id` is nullable so Auth layers on later. |
+| Who-am-I: Sign in with a technician email (demo mode, see Sign-in), stored on device; header avatar opens Appearance and End shift | Supabase Auth is Tier 3 Bonus. `technicians.user_id` is nullable so Auth layers on later. |
 | Web target (Expo web) | Checked last, first thing cut. Earns nothing alone (rules accept web only inside a native WebView). |
 
 ## Data model
@@ -72,7 +72,7 @@ Three bottom tabs (Board, Follow-ups, History), shown on every screen after Shif
 2. **New work order** (R1): name, phone, email, make, model, serial (optional), problem, warranty toggle. Saves into Ready.
 3. **Order detail** (R3 edit, R4, R5, R6, handoff): summary card with contact chip; dark "Last left off" card with the newest note; Record contact, Take over, Escalate to Morgan / Hand back; log list; note composer labeled with the acting tech. Edit reuses the intake form; Archive lives in Edit.
 4. **Follow-ups** (Bonus): open orders sorted by time since last contact; All / Apple (Morgan) toggle is Morgan's queue; "Ready for pickup" group for Complete orders.
-5. **Shift start** (Bonus): launch screen with the Cougar Tech Repair wordmark; tap your name to start a shift. Header pill switches later. Auth would replace this screen.
+5. **Sign in** (Bonus): launch screen with the Cougar Tech Repair wordmark; type a technician email to start a shift (originally "tap your name"; see Deviations). The header pill opens Appearance and End shift.
 6. **Search** (Bonus): search field on the Board filters cards across all lanes by customer name, phone or device.
 7. **History** (Bonus): third tab; picked-up orders (with drop-off to pickup time against the 48h goal) and archived orders with Restore.
 
@@ -272,6 +272,7 @@ Captions (pipeline tested during planning): a Python/Pillow script renders one 1
 | 7 | Sam | Swipe Jane to Contact Owner; Record contact (chip shows "Contacted just now", contact log entry); swipe to Complete, confirm "Yes, record it" (confetti) | Sam calls Jane, then marks it done |
 | 8 | Sam | Edit Priya's phone number; save; archive a seeded "Test Order"; open History to show it | Fix a typo, delete a mistake |
 | End | Sam | Board overview | Every order, one board |
+| Added | Sam | Sign in with sam@cougartech.example; account menu, Appearance, Dark | Sign in with a work email, then pick System, Light or Dark |
 
 A step that breaks gets the caption "Step N: not built, see PLAN.md" and the take continues.
 
@@ -319,11 +320,14 @@ Inline, not delegated: data layer, board, detail screen, swipe gestures, design 
 | Polish | Built E18-E23: swipe springs back on cancel; "Already recorded" option at Complete; type filter falls back to All; DB triggers own `last_contacted_at` and the intake check-in entry; client intake id makes retries safe; warranty is Unverified / Under / Out (`under_warranty` nullable, new `created_by`) | Review findings; the timer and intake must hold up to retries and out-of-order writes |
 | Polish | Lane tabs show counts as "Ready (2)" | "Ready 2" read as a label, not a count |
 | Polish | App icon set to `cougar-app-icon.png` (adaptive and favicon variants alongside) | Shows in standalone builds; Expo Go keeps its own icon |
-| Demo | Video sped up 1.2x and framed in an iPhone outline | Raw take ran 5:40, over the 5:00 cap |
+| Demo | Video sped up 1.2x and framed in an iPhone outline (superseded by v4 below) | Raw take ran 5:40, over the 5:00 cap |
+| Demo | Captions reworded: step 4 "Shift change: Sam reads where Alex left off, then takes over", step 7 "Sam calls Jane, then marks it done", step 8 "Fix a typo, delete a mistake" | Match what each step shows after E15-E17 |
 | Polish | Built dark mode and Dynamic Type (E24-E26). Colors use iOS `DynamicColorIOS` in the theme file, so styles switch without re-rendering. Text cap is 1.4, not the planned 1.6 | At 1.6 the board title pushed the account pill off screen at the largest size |
 | Build | Built the in-app Appearance choice (E31-E32) in the account menu |  Vin asked for an in-app setting, not only the iPhone one |
 | Build | Shift start replaced by email sign-in (demo mode, E27-E30). `technicians.email` added and seeded. Magic-link mode is planned, not built | Vin asked for real sign-in; the demo keeps it to typing a tech email |
 | Demo | v3 appends a 13 s clip: email sign-in and Appearance → Dark. The main take still shows the old tech picker. Dynamic Type is not in the video | No time to re-record the full take before 9:00; text size did not redraw live in the recording |
 | Demo | v4 (3:28) speeds up only idle stretches (freezedetect), at most 1.55x | The 3-5 minute window; v3 ran 4:56 with long waits between inputs |
 | Build | Android APK via EAS Build (`preview` profile, `com.cougartech.repair`). Dark mode stays light on Android (`DynamicColorIOS` is iOS-only) | APK requested; iPhone is the required platform |
-| Build | Not built: local push reminders, Supabase Auth, list-reflow and red-chip pulse motion, web target check | Lowest on the Bonus list |
+| Build | Sign-in read the field one keystroke behind when Return was pressed right after typing; it now reads the field's current text | Found while recording: "sam@..." failed to match |
+| Build | Supabase URL and publishable key added as EAS environment variables (preview, production) | Cloud builds cannot read the local `.env` |
+| Build | Not built: local push reminders, magic-link sign-in and role-based RLS, list-reflow and red-chip pulse motion, web target check, Dynamic Type in the video | Lowest on the Bonus list, or no time before 9:00 |
