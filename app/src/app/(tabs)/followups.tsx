@@ -27,8 +27,8 @@ export default function FollowUps() {
           <Chip tone={f.level} label={f.label.replace(' overdue', '').replace(' since done', '')} big />
         </View>
         <View style={{ flex: 1 }}>
-          <Text style={s.name}>{o.customer_name}</Text>
-          <Text style={s.meta} numberOfLines={1}>
+          <Text maxFontSizeMultiplier={1.4} style={s.name}>{o.customer_name}</Text>
+          <Text maxFontSizeMultiplier={1.4} style={s.meta} numberOfLines={1}>
             {o.device_make} {o.device_model} · {LANE_LABEL[o.lane]} · {o.assigned_tech_id ? techName(o.assigned_tech_id) : 'Unassigned'}
           </Text>
         </View>
@@ -38,13 +38,13 @@ export default function FollowUps() {
 
   return (
     <SafeAreaView edges={['top']} style={s.root}>
-      <Text style={s.h1} accessibilityRole="header">
+      <Text maxFontSizeMultiplier={1.4} style={s.h1} accessibilityRole="header">
         Follow-ups
       </Text>
       <View style={s.segment}>
         {[false, true].map((v) => (
           <Pressable key={String(v)} onPress={() => setAppleOnly(v)} accessibilityRole="tab" accessibilityState={{ selected: appleOnly === v }} style={[s.tab, appleOnly === v && s.tabOn]}>
-            <Text style={[s.tabText, appleOnly === v && s.tabTextOn]}>{v ? `Apple (${apple?.name ?? 'Apple'})` : 'All open'}</Text>
+            <Text maxFontSizeMultiplier={1.4} style={[s.tabText, appleOnly === v && s.tabTextOn]}>{v ? `Apple (${apple?.name ?? 'Apple'})` : 'All open'}</Text>
           </Pressable>
         ))}
       </View>
@@ -52,8 +52,8 @@ export default function FollowUps() {
         {active.map((o) => (
           <Row key={o.id} o={o} />
         ))}
-        {active.length === 0 && <Text style={s.empty}>Nothing waiting on a call</Text>}
-        {pickup.length > 0 && <Text style={s.section}>READY FOR PICKUP</Text>}
+        {active.length === 0 && <Text maxFontSizeMultiplier={1.4} style={s.empty}>Nothing waiting on a call</Text>}
+        {pickup.length > 0 && <Text maxFontSizeMultiplier={1.4} style={s.section}>READY FOR PICKUP</Text>}
         {pickup.map((o) => (
           <Row key={o.id} o={o} />
         ))}
@@ -66,7 +66,7 @@ const s = StyleSheet.create({
   root: { flex: 1, backgroundColor: C.bg },
   h1: { fontSize: 28, fontWeight: '800', color: C.text, paddingHorizontal: 16, paddingTop: 16, paddingBottom: 8 },
   segment: { flexDirection: 'row', marginHorizontal: 16, backgroundColor: C.segment, borderRadius: 12, padding: 4, gap: 4 },
-  tab: { flex: 1, height: 40, borderRadius: 9, alignItems: 'center', justifyContent: 'center' },
+  tab: { flex: 1, minHeight: 40, borderRadius: 9, alignItems: 'center', justifyContent: 'center' },
   tabOn: { backgroundColor: C.card },
   tabText: { fontSize: 13, fontWeight: '600', color: C.muted },
   tabTextOn: { color: C.text, fontWeight: '700' },

@@ -16,40 +16,40 @@ export default function History() {
 
   return (
     <SafeAreaView edges={['top']} style={s.root}>
-      <Text style={s.h1} accessibilityRole="header">
+      <Text maxFontSizeMultiplier={1.4} style={s.h1} accessibilityRole="header">
         History
       </Text>
       <ScrollView contentContainerStyle={s.list}>
-        <Text style={s.section}>PICKED UP</Text>
-        {picked.length === 0 && <Text style={s.empty}>No pickups yet</Text>}
+        <Text maxFontSizeMultiplier={1.4} style={s.section}>PICKED UP</Text>
+        {picked.length === 0 && <Text maxFontSizeMultiplier={1.4} style={s.empty}>No pickups yet</Text>}
         {picked.map((o) => {
           const ms = +new Date(o.picked_up_at!) - +new Date(o.created_at);
           const onTime = ms <= 48 * 3600_000;
           return (
             <View key={o.id} style={s.row}>
               <View style={s.top}>
-                <Text style={s.name}>{o.customer_name}</Text>
+                <Text maxFontSizeMultiplier={1.4} style={s.name}>{o.customer_name}</Text>
                 <Chip tone={onTime ? 'green' : 'amber'} label={onTime ? 'On time' : 'Over 48h'} />
               </View>
-              <Text style={s.device}>
+              <Text maxFontSizeMultiplier={1.4} style={s.device}>
                 {o.device_make} {o.device_model} · {o.problem}
               </Text>
-              <Text style={s.meta}>
+              <Text maxFontSizeMultiplier={1.4} style={s.meta}>
                 Dropped off {day(o.created_at)} · picked up {day(o.picked_up_at!)} · {formatSpan(ms)}
               </Text>
             </View>
           );
         })}
-        <Text style={s.section}>DELETED</Text>
-        {archived.length === 0 && <Text style={s.empty}>Nothing deleted</Text>}
+        <Text maxFontSizeMultiplier={1.4} style={s.section}>DELETED</Text>
+        {archived.length === 0 && <Text maxFontSizeMultiplier={1.4} style={s.empty}>Nothing deleted</Text>}
         {archived.map((o) => (
           <View key={o.id} style={[s.row, s.rowFlex]}>
             <View style={{ flex: 1, gap: 3 }}>
-              <Text style={s.name}>{o.customer_name}</Text>
-              <Text style={s.device}>
+              <Text maxFontSizeMultiplier={1.4} style={s.name}>{o.customer_name}</Text>
+              <Text maxFontSizeMultiplier={1.4} style={s.device}>
                 {o.device_make} {o.device_model} · {o.problem}
               </Text>
-              <Text style={s.meta}>Deleted {day(o.archived_at!)}{o.assigned_tech_id ? ` · was ${techName(o.assigned_tech_id)}'s` : ''}</Text>
+              <Text maxFontSizeMultiplier={1.4} style={s.meta}>Deleted {day(o.archived_at!)}{o.assigned_tech_id ? ` · was ${techName(o.assigned_tech_id)}'s` : ''}</Text>
             </View>
             <Pressable
               onPress={async () => {
@@ -58,7 +58,7 @@ export default function History() {
               }}
               accessibilityRole="button"
               style={s.restore}>
-              <Text style={s.restoreText}>Restore</Text>
+              <Text maxFontSizeMultiplier={1.4} style={s.restoreText}>Restore</Text>
             </Pressable>
           </View>
         ))}
@@ -79,6 +79,6 @@ const s = StyleSheet.create({
   device: { fontSize: 13, color: C.body },
   meta: { fontSize: 12, color: C.muted },
   empty: { color: C.muted, fontSize: 13 },
-  restore: { height: 40, paddingHorizontal: 12, borderRadius: 10, borderWidth: 1, borderColor: C.border, justifyContent: 'center' },
+  restore: { minHeight: 40, paddingHorizontal: 12, borderRadius: 10, borderWidth: 1, borderColor: C.border, justifyContent: 'center' },
   restoreText: { fontSize: 13, fontWeight: '700', color: C.text },
 });

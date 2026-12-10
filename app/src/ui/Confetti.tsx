@@ -1,6 +1,6 @@
 import * as Haptics from 'expo-haptics';
 import { useEffect, useState } from 'react';
-import { Dimensions, StyleSheet, View } from 'react-native';
+import { Dimensions, StyleSheet, View, useColorScheme } from 'react-native';
 import Animated, { Easing, useAnimatedStyle, useReducedMotion, useSharedValue, withDelay, withTiming } from 'react-native-reanimated';
 
 let fire: (() => void) | null = null;
@@ -9,10 +9,12 @@ export function celebrate() {
   fire?.();
 }
 
-const COLORS = ['#002E5D', '#6DB33F', '#93C5FD', '#FFFFFF', '#6DB33F', '#002E5D'];
+const LIGHT = ['#002E5D', '#6DB33F', '#93C5FD', '#FFFFFF', '#6DB33F', '#002E5D'];
+const DARK = ['#60A5FA', '#6DB33F', '#93C5FD', '#FFFFFF', '#6DB33F', '#60A5FA'];
 const { width: W, height: H } = Dimensions.get('window');
 
 function Piece({ i, run }: { i: number; run: number }) {
+  const COLORS = useColorScheme() === 'dark' ? DARK : LIGHT;
   const t = useSharedValue(0);
   const x0 = W / 2 + (Math.random() - 0.5) * 60;
   const dx = (Math.random() - 0.5) * W * 1.2;

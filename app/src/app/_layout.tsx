@@ -1,6 +1,7 @@
 import { Stack } from 'expo-router/stack';
 import * as SplashScreen from 'expo-splash-screen';
 import { useEffect } from 'react';
+import { StatusBar } from 'expo-status-bar';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 
 import { StoreProvider, useStore } from '@/lib/store';
@@ -28,6 +29,7 @@ export default function Layout() {
   return (
     <GestureHandlerRootView style={{ flex: 1 }}>
       <StoreProvider>
+        <StatusBar style="auto" />
         <Root />
         <ConfettiLayer />
       </StoreProvider>

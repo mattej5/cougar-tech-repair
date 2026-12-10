@@ -1,7 +1,7 @@
 import { Image } from 'expo-image';
 import { useRouter } from 'expo-router';
 import { useMemo, useState } from 'react';
-import { ActionSheetIOS, Alert, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+import { ActionSheetIOS, Alert, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View, useColorScheme } from 'react-native';
 import Animated, { LinearTransition, ZoomIn } from 'react-native-reanimated';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
@@ -15,6 +15,7 @@ import { celebrate } from '@/ui/Confetti';
 import { OrderCard } from '@/ui/OrderCard';
 
 export default function Board() {
+  const dark = useColorScheme() === 'dark';
   const { orders, me, techName, setMe, patchLocal, refresh, techs } = useStore();
   const router = useRouter();
   const now = useNow();
@@ -79,22 +80,22 @@ export default function Board() {
   return (
     <SafeAreaView edges={['top']} style={s.root}>
       <View style={s.logoRow}>
-        <Image source={require('@/assets/images/logo-wordmark.png')} style={s.logo} contentFit="contain" accessibilityLabel="Cougar Tech Repair" />
+        <Image source={dark ? require('@/assets/images/logo-wordmark-dark.png') : require('@/assets/images/logo-wordmark.png')} style={s.logo} contentFit="contain" accessibilityLabel="Cougar Tech Repair" />
       </View>
       <View style={s.header}>
-        <Text style={s.h1} accessibilityRole="header">
+        <Text maxFontSizeMultiplier={1.4} style={s.h1} accessibilityRole="header">
           Board
         </Text>
         <Pressable onPress={account} accessibilityRole="button" accessibilityLabel={`${me?.name}, account`} style={s.me}>
           <View style={s.meDot}>
-            <Text style={s.meDotText}>{me?.name[0]}</Text>
+            <Text maxFontSizeMultiplier={1.4} style={s.meDotText}>{me?.name[0]}</Text>
           </View>
-          <Text style={s.meName}>{me?.name}</Text>
+          <Text maxFontSizeMultiplier={1.4} style={s.meName}>{me?.name}</Text>
         </Pressable>
       </View>
       <View style={s.search}>
-        <Text style={s.searchIcon}>⌕</Text>
-        <TextInput value={q} onChangeText={setQ} placeholder="Customer, phone or device" placeholderTextColor="#64748B" style={s.searchInput} accessibilityLabel="Search orders" clearButtonMode="while-editing" autoCorrect={false} />
+        <Text maxFontSizeMultiplier={1.4} style={s.searchIcon}>⌕</Text>
+        <TextInput maxFontSizeMultiplier={1.4} value={q} onChangeText={setQ} placeholder="Customer, phone or device" placeholderTextColor={C.placeholder} style={s.searchInput} accessibilityLabel="Search orders" clearButtonMode="while-editing" autoCorrect={false} />
       </View>
       {types.length > 1 && (
         <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={s.types} style={{ flexGrow: 0 }}>
@@ -108,7 +109,7 @@ export default function Board() {
                 accessibilityState={{ selected: on }}
                 style={[s.type, on && s.typeOn]}>
                 {t.icon && <SymbolView name={t.icon as any} size={15} tintColor={on ? '#FFFFFF' : C.text} />}
-                <Text style={[s.typeText, on && s.typeTextOn]}>{t.label}</Text>
+                <Text maxFontSizeMultiplier={1.3} style={[s.typeText, on && s.typeTextOn]}>{t.label}</Text>
               </Pressable>
             );
           })}
@@ -126,8 +127,8 @@ export default function Board() {
                 accessibilityRole="tab"
                 accessibilityState={{ selected: on }}
                 style={[s.tab, on && s.tabOn, aim === l && s.tabAim]}>
-                <Text style={[s.tabText, on && s.tabTextOn, aim === l && s.tabTextAim]}>{LANE_SHORT[l]} </Text>
-                <Animated.Text key={n} entering={ZoomIn.springify()} style={[s.tabText, on && s.tabTextOn, aim === l && s.tabTextAim]}>
+                <Text maxFontSizeMultiplier={1.3} style={[s.tabText, on && s.tabTextOn, aim === l && s.tabTextAim]}>{LANE_SHORT[l]} </Text>
+                <Animated.Text maxFontSizeMultiplier={1.3} key={n} entering={ZoomIn.springify()} style={[s.tabText, on && s.tabTextOn, aim === l && s.tabTextAim]}>
                   ({n})
                 </Animated.Text>
               </Pressable>
@@ -136,7 +137,7 @@ export default function Board() {
         </View>
       )}
       <ScrollView contentContainerStyle={s.list}>
-        {visible.length === 0 && <Text style={s.empty}>{query || typeShown ? 'No matching orders' : 'No orders in this lane'}</Text>}
+        {visible.length === 0 && <Text maxFontSizeMultiplier={1.4} style={s.empty}>{query || typeShown ? 'No matching orders' : 'No orders in this lane'}</Text>}
         {visible.map((o) => {
           const mine = canAct(o, me);
           return (
@@ -157,7 +158,7 @@ export default function Board() {
         })}
       </ScrollView>
       <Pressable onPress={() => router.push('/order-form')} accessibilityRole="button" style={({ pressed }) => [s.fab, pressed && { transform: [{ scale: 0.96 }] }]}>
-        <Text style={s.fabText}>＋ New order</Text>
+        <Text maxFontSizeMultiplier={1.4} style={s.fabText}>＋ New order</Text>
       </Pressable>
     </SafeAreaView>
   );
@@ -167,22 +168,22 @@ const s = StyleSheet.create({
   root: { flex: 1, backgroundColor: C.bg },
   logoRow: { paddingHorizontal: 16, paddingTop: 8 },
   logo: { width: 190, height: 16 },
-  header: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', paddingHorizontal: 16, paddingTop: 8, paddingBottom: 8 },
+  header: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, justifyContent: 'space-between', alignItems: 'center', paddingHorizontal: 16, paddingTop: 8, paddingBottom: 8 },
   h1: { fontSize: 28, fontWeight: '800', color: C.text },
-  me: { height: 44, paddingHorizontal: 14, borderRadius: 22, borderWidth: 1, borderColor: C.border, backgroundColor: C.card, flexDirection: 'row', alignItems: 'center', gap: 8 },
+  me: { minHeight: 44, paddingHorizontal: 14, borderRadius: 22, borderWidth: 1, borderColor: C.border, backgroundColor: C.card, flexDirection: 'row', alignItems: 'center', gap: 8 },
   meDot: { width: 26, height: 26, borderRadius: 13, backgroundColor: C.navy, alignItems: 'center', justifyContent: 'center' },
   meDotText: { color: '#fff', fontSize: 13, fontWeight: '700' },
   meName: { fontSize: 15, fontWeight: '600', color: C.text },
-  search: { marginHorizontal: 16, height: 44, borderRadius: 12, backgroundColor: C.card, borderWidth: 1, borderColor: C.border, flexDirection: 'row', alignItems: 'center', paddingHorizontal: 12, gap: 8 },
+  search: { marginHorizontal: 16, minHeight: 44, borderRadius: 12, backgroundColor: C.card, borderWidth: 1, borderColor: C.border, flexDirection: 'row', alignItems: 'center', paddingHorizontal: 12, gap: 8 },
   types: { paddingHorizontal: 16, gap: 8, paddingTop: 10 },
-  type: { height: 34, paddingHorizontal: 12, borderRadius: 17, borderWidth: 1, borderColor: C.border, backgroundColor: C.card, flexDirection: 'row', alignItems: 'center', gap: 6 },
+  type: { minHeight: 34, paddingHorizontal: 12, borderRadius: 17, borderWidth: 1, borderColor: C.border, backgroundColor: C.card, flexDirection: 'row', alignItems: 'center', gap: 6 },
   typeOn: { backgroundColor: C.navy, borderColor: C.navy },
   typeText: { fontSize: 14, fontWeight: '600', color: C.text },
   typeTextOn: { color: '#FFFFFF' },
   searchIcon: { fontSize: 18, color: C.muted },
   searchInput: { flex: 1, fontSize: 15, color: C.text },
   segment: { flexDirection: 'row', marginHorizontal: 16, marginTop: 10, backgroundColor: C.segment, borderRadius: 12, padding: 4, gap: 4 },
-  tab: { flex: 1, height: 44, borderRadius: 9, flexDirection: 'row', alignItems: 'center', justifyContent: 'center' },
+  tab: { flex: 1, minHeight: 44, borderRadius: 9, flexDirection: 'row', alignItems: 'center', justifyContent: 'center' },
   tabOn: { backgroundColor: C.card },
   tabAim: { backgroundColor: C.navy },
   tabText: { fontSize: 12, fontWeight: '600', color: C.muted },
@@ -190,6 +191,6 @@ const s = StyleSheet.create({
   tabTextAim: { color: '#fff' },
   list: { padding: 16, gap: 10, paddingBottom: 120 },
   empty: { textAlign: 'center', color: C.muted, marginTop: 40, fontSize: 15 },
-  fab: { position: 'absolute', right: 16, bottom: 16, height: 56, paddingHorizontal: 20, borderRadius: 28, backgroundColor: C.navy, justifyContent: 'center', shadowColor: C.navy, shadowOpacity: 0.35, shadowRadius: 12, shadowOffset: { width: 0, height: 6 } },
+  fab: { position: 'absolute', right: 16, bottom: 16, minHeight: 56, paddingHorizontal: 20, borderRadius: 28, backgroundColor: C.navy, justifyContent: 'center', shadowColor: C.navy, shadowOpacity: 0.35, shadowRadius: 12, shadowOffset: { width: 0, height: 6 } },
   fabText: { color: '#fff', fontSize: 16, fontWeight: '700' },
 });

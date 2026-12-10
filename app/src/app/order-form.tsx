@@ -15,8 +15,8 @@ function Field(props: { label: string; value: string; onChange: (v: string) => v
   const ref = useRef<React.ComponentRef<typeof TextInput>>(null);
   return (
     <Pressable onPress={() => ref.current?.focus()} accessible={false} style={[s.field, !props.last && s.fieldLine]}>
-      <Text style={[s.label, props.error && { color: C.red }]}>{props.label}</Text>
-      <TextInput
+      <Text maxFontSizeMultiplier={1.4} style={[s.label, props.error && { color: C.red }]}>{props.label}</Text>
+      <TextInput maxFontSizeMultiplier={1.4}
         ref={ref}
         value={props.value}
         onChangeText={props.onChange}
@@ -39,7 +39,7 @@ const WARRANTY = [
 function Choices<T extends string>(props: { label: string; options: readonly { value: T; label: string; icon?: string }[]; value: T | ''; onChange: (v: T) => void; error?: boolean }) {
   return (
     <View style={s.field}>
-      <Text style={[s.label, props.error && { color: C.red }]}>{props.label}</Text>
+      <Text maxFontSizeMultiplier={1.4} style={[s.label, props.error && { color: C.red }]}>{props.label}</Text>
       <View style={s.choices} accessibilityRole="radiogroup" accessibilityLabel={props.label}>
         {props.options.map((o) => {
           const on = o.value === props.value;
@@ -51,7 +51,7 @@ function Choices<T extends string>(props: { label: string; options: readonly { v
               accessibilityState={{ selected: on }}
               style={[s.choice, on && s.choiceOn]}>
               {o.icon && <SymbolView name={o.icon as any} size={16} tintColor={on ? '#FFFFFF' : C.text} />}
-              <Text style={[s.choiceText, on && s.choiceTextOn]}>{o.label}</Text>
+              <Text maxFontSizeMultiplier={1.4} style={[s.choiceText, on && s.choiceTextOn]}>{o.label}</Text>
             </Pressable>
           );
         })}
@@ -160,25 +160,25 @@ export default function OrderForm() {
     <SafeAreaView edges={['bottom']} style={s.root}>
       <View style={s.nav}>
         <Pressable onPress={() => router.back()} accessibilityRole="button" style={s.navBtn}>
-          <Text style={s.navText}>Cancel</Text>
+          <Text maxFontSizeMultiplier={1.4} style={s.navText}>Cancel</Text>
         </Pressable>
-        <Text style={s.title} accessibilityRole="header">
+        <Text maxFontSizeMultiplier={1.4} style={s.title} accessibilityRole="header">
           {existing ? 'Edit work order' : 'New work order'}
         </Text>
         <Pressable onPress={save} accessibilityRole="button" style={s.navBtn}>
-          <Text style={[s.navText, { fontWeight: '700' }]}>Save</Text>
+          <Text maxFontSizeMultiplier={1.4} style={[s.navText, { fontWeight: '700' }]}>Save</Text>
         </Pressable>
       </View>
       <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} style={{ flex: 1 }}>
         <ScrollView contentContainerStyle={s.body} keyboardShouldPersistTaps="handled">
-          <Text style={s.section}>CUSTOMER</Text>
+          <Text maxFontSizeMultiplier={1.4} style={s.section}>CUSTOMER</Text>
           <View style={s.group}>
             <Field label="Name" value={f.customer_name} onChange={set('customer_name')} error={tried && missing.customer_name} />
             <Field label="Phone" value={f.phone ?? ''} onChange={set('phone')} keyboard="phone-pad" error={tried && missing.contact} />
             <Field label="Email" value={f.email ?? ''} onChange={set('email')} keyboard="email-address" last error={tried && missing.contact} />
           </View>
-          {tried && missing.contact && <Text style={s.error}>Enter a phone number or an email.</Text>}
-          <Text style={s.section}>DEVICE</Text>
+          {tried && missing.contact && <Text maxFontSizeMultiplier={1.4} style={s.error}>Enter a phone number or an email.</Text>}
+          <Text maxFontSizeMultiplier={1.4} style={s.section}>DEVICE</Text>
           <View style={s.group}>
             <View style={s.fieldLine}>
               <Choices label="Type" options={DEVICE_TYPES} value={f.device_type} onChange={(v) => setF((x) => ({ ...x, device_type: v }))} error={tried && missing.device_type} />
@@ -192,7 +192,7 @@ export default function OrderForm() {
               <View style={[s.choices, s.fieldLine, { paddingBottom: 12, paddingTop: 0 }]}>
                 {models.map((m) => (
                   <Pressable key={m} onPress={() => setF((x) => ({ ...x, device_model: m }))} accessibilityRole="button" style={[s.choice, f.device_model === m && s.choiceOn]}>
-                    <Text style={[s.choiceText, f.device_model === m && s.choiceTextOn]}>{m}</Text>
+                    <Text maxFontSizeMultiplier={1.4} style={[s.choiceText, f.device_model === m && s.choiceTextOn]}>{m}</Text>
                   </Pressable>
                 ))}
               </View>
@@ -210,10 +210,10 @@ export default function OrderForm() {
               />
             </View>
           </View>
-          {tried && invalid && !missing.contact && <Text style={s.error}>Fill in the fields marked in red.</Text>}
+          {tried && invalid && !missing.contact && <Text maxFontSizeMultiplier={1.4} style={s.error}>Fill in the fields marked in red.</Text>}
           {existing && (
             <Pressable onPress={doArchive} accessibilityRole="button" style={s.delete}>
-              <Text style={s.deleteText}>Delete work order</Text>
+              <Text maxFontSizeMultiplier={1.4} style={s.deleteText}>Delete work order</Text>
             </Pressable>
           )}
         </ScrollView>
@@ -234,7 +234,7 @@ const s = StyleSheet.create({
   field: { paddingVertical: 10, gap: 2 },
   fieldLine: { borderBottomWidth: 1, borderBottomColor: C.line },
   choices: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, paddingTop: 6, paddingBottom: 2 },
-  choice: { height: 36, paddingHorizontal: 12, borderRadius: 18, borderWidth: 1, borderColor: C.border, backgroundColor: C.bg, flexDirection: 'row', alignItems: 'center', gap: 6 },
+  choice: { minHeight: 36, paddingHorizontal: 12, borderRadius: 18, borderWidth: 1, borderColor: C.border, backgroundColor: C.bg, flexDirection: 'row', alignItems: 'center', gap: 6 },
   choiceOn: { backgroundColor: C.navy, borderColor: C.navy },
   choiceText: { fontSize: 14, fontWeight: '600', color: C.text },
   choiceTextOn: { color: '#FFFFFF' },
@@ -243,6 +243,6 @@ const s = StyleSheet.create({
   switchRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingVertical: 12 },
   switchLabel: { fontSize: 16, fontWeight: '600', color: C.text },
   error: { color: C.red, fontSize: 13, fontWeight: '600' },
-  delete: { marginTop: 16, height: 50, borderRadius: 12, borderWidth: 1, borderColor: '#FCA5A5', backgroundColor: '#FEF2F2', alignItems: 'center', justifyContent: 'center' },
+  delete: { marginTop: 16, minHeight: 50, borderRadius: 12, borderWidth: 1, borderColor: C.dangerBorder, backgroundColor: C.dangerBg, alignItems: 'center', justifyContent: 'center' },
   deleteText: { color: C.red, fontSize: 16, fontWeight: '700' },
 });

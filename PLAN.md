@@ -108,7 +108,7 @@ Applies to every screen. The theme file owns all colors, so both modes come from
 | Setting | Behavior | Tier | Min |
 |---|---|---|---|
 | Dark mode | `useColorScheme` picks a light or dark palette from the theme. `app.json` `userInterfaceStyle` becomes `automatic`. Logo navy text becomes white on dark; lane, timer and warranty chips keep their hue with dark-safe tints. Status bar follows the mode | Bonus | 20 |
-| Dynamic Type | Text scales with the iPhone text size setting, capped with `maxFontSizeMultiplier` (1.6 body, 1.3 chips and lane tabs) so lane tabs and chips stay on screen. Rows grow in height instead of truncating; chip rows wrap | Bonus | 15 |
+| Dynamic Type | Text scales with the iPhone text size setting, capped with `maxFontSizeMultiplier` (1.4 all text, 1.3 chips and lane tabs) so lane tabs and chips stay on screen. Rows grow in height instead of truncating; chip rows wrap | Bonus | 15 |
 | VoiceOver | Labels and roles on buttons, lane tabs, cards and chips (built) | In | 0 |
 | Reduce Motion | See E12 (built) | In | 0 |
 
@@ -302,4 +302,5 @@ Inline, not delegated: data layer, board, detail screen, swipe gestures, design 
 | Polish | Lane tabs show counts as "Ready (2)" | "Ready 2" read as a label, not a count |
 | Polish | App icon set to `cougar-app-icon.png` (adaptive and favicon variants alongside) | Shows in standalone builds; Expo Go keeps its own icon |
 | Demo | Video sped up 1.2x and framed in an iPhone outline | Raw take ran 5:40, over the 5:00 cap |
+| Polish | Built dark mode and Dynamic Type (E24-E26). Colors use iOS `DynamicColorIOS` in the theme file, so styles switch without re-rendering. Text cap is 1.4, not the planned 1.6 | At 1.6 the board title pushed the account pill off screen at the largest size |
 | Build | Not built: local push reminders, Supabase Auth, list-reflow and red-chip pulse motion, web target check | Lowest on the Bonus list |

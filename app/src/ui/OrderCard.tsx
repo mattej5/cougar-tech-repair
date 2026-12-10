@@ -106,10 +106,10 @@ export function OrderCard({ order, now, assignee, canMove, canLeft, canRight, on
           onAccessibilityAction={(e) => onMove(e.nativeEvent.actionName === 'next' ? 1 : -1)}
           style={({ pressed }) => [s.card, pressed && { opacity: 0.85 }]}>
           <View style={s.row}>
-            <Text style={s.name}>{order.customer_name}</Text>
+            <Text maxFontSizeMultiplier={1.4} style={s.name}>{order.customer_name}</Text>
             <Chip tone={chipTone} label={f.label} big />
           </View>
-          <Text style={s.device} numberOfLines={1}>
+          <Text maxFontSizeMultiplier={1.4} style={s.device} numberOfLines={1}>
             {order.device_make} {order.device_model} · {order.problem}
           </Text>
           <View style={s.chips}>

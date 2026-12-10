@@ -4,7 +4,7 @@ import { CHIP } from '@/theme';
 
 export function Chip({ tone, label, big }: { tone: keyof typeof CHIP; label: string; big?: boolean }) {
   const c = CHIP[tone];
-  return <Text style={[s.chip, big && s.big, { backgroundColor: c.bg, color: c.fg }]}>{label}</Text>;
+  return <Text maxFontSizeMultiplier={1.3} style={[s.chip, big && s.big, { backgroundColor: c.bg, color: c.fg }]}>{label}</Text>;
 }
 
 const s = StyleSheet.create({

@@ -12,7 +12,7 @@ export default function TabsLayout() {
   if (!me) return <Redirect href="/" />;
   const overdue = orders.filter((o) => isOpen(o) && followUp(o, now).level === 'red').length;
   return (
-    <Tabs screenOptions={{ headerShown: false, tabBarActiveTintColor: C.navy, tabBarInactiveTintColor: C.muted }}>
+    <Tabs screenOptions={{ headerShown: false, tabBarActiveTintColor: C.navy, tabBarInactiveTintColor: C.muted, tabBarStyle: { backgroundColor: C.card, borderTopColor: C.line }, tabBarAllowFontScaling: false }}>
       <Tabs.Screen
         name="board"
         options={{ title: 'Board', tabBarIcon: ({ color }) => <SymbolView name="rectangle.split.3x1" tintColor={color} size={24} /> }}
