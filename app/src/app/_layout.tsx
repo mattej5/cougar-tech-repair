@@ -4,11 +4,13 @@ import { useEffect } from 'react';
 import { StatusBar } from 'expo-status-bar';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 
+import { loadAppearance } from '@/lib/appearance';
 import { StoreProvider, useStore } from '@/lib/store';
 import { ConfettiLayer } from '@/ui/Confetti';
 import { C } from '@/theme';
 
 SplashScreen.preventAutoHideAsync();
+loadAppearance();
 
 function Root() {
   const { ready } = useStore();

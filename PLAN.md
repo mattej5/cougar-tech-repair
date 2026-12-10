@@ -321,6 +321,7 @@ Inline, not delegated: data layer, board, detail screen, swipe gestures, design 
 | Polish | App icon set to `cougar-app-icon.png` (adaptive and favicon variants alongside) | Shows in standalone builds; Expo Go keeps its own icon |
 | Demo | Video sped up 1.2x and framed in an iPhone outline | Raw take ran 5:40, over the 5:00 cap |
 | Polish | Built dark mode and Dynamic Type (E24-E26). Colors use iOS `DynamicColorIOS` in the theme file, so styles switch without re-rendering. Text cap is 1.4, not the planned 1.6 | At 1.6 the board title pushed the account pill off screen at the largest size |
+| Build | Built the in-app Appearance choice (E31-E32) in the account menu |  Vin asked for an in-app setting, not only the iPhone one |
 | Build | Shift start replaced by email sign-in (demo mode, E27-E30). `technicians.email` added and seeded. Magic-link mode is planned, not built | Vin asked for real sign-in; the demo keeps it to typing a tech email |
-| Demo | Video was recorded before dark mode, Dynamic Type and sign-in, so it shows the tech picker | No time to re-record before 9:00 |
+| Demo | v3 appends a 13 s clip: email sign-in and Appearance → Dark. The main take still shows the old tech picker. Dynamic Type is not in the video | No time to re-record the full take before 9:00; text size did not redraw live in the recording |
 | Build | Not built: local push reminders, Supabase Auth, list-reflow and red-chip pulse motion, web target check | Lowest on the Bonus list |

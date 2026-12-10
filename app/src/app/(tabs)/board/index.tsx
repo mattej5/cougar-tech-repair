@@ -10,6 +10,7 @@ import { canAct, DEVICE_TYPES, formatSpan, isOpen, LANES, LANE_SHORT, neighborLa
 import { SymbolView } from 'expo-symbols';
 import { useNow, useStore } from '@/lib/store';
 import type { DeviceType, Lane, WorkOrder } from '@/lib/types';
+import { appearanceMode, setAppearance, type Mode } from '@/lib/appearance';
 import { C } from '@/theme';
 import { celebrate } from '@/ui/Confetti';
 import { OrderCard } from '@/ui/OrderCard';
@@ -40,9 +41,16 @@ export default function Board() {
       setMe(null);
       router.replace('/');
     };
+    const appearance = () => {
+      const modes: Mode[] = ['system', 'light', 'dark'];
+      const labels = modes.map((m) => (appearanceMode() === m ? '✓ ' : '') + m[0].toUpperCase() + m.slice(1));
+      if (Platform.OS === 'ios')
+        ActionSheetIOS.showActionSheetWithOptions({ title: 'Appearance', options: [...labels, 'Cancel'], cancelButtonIndex: 3 }, (i) => i < 3 && setAppearance(modes[i]));
+      else Alert.alert('Appearance', undefined, [...modes.map((m, i) => ({ text: labels[i], onPress: () => setAppearance(m) })), { text: 'Cancel', style: 'cancel' as const }]);
+    };
     if (Platform.OS === 'ios')
-      ActionSheetIOS.showActionSheetWithOptions({ title: me?.name, options: ['End shift', 'Cancel'], destructiveButtonIndex: 0, cancelButtonIndex: 1 }, (i) => i === 0 && end());
-    else Alert.alert(me?.name ?? '', undefined, [{ text: 'End shift', style: 'destructive', onPress: end }, { text: 'Cancel', style: 'cancel' }]);
+      ActionSheetIOS.showActionSheetWithOptions({ title: me?.name, options: ['Appearance', 'End shift', 'Cancel'], destructiveButtonIndex: 1, cancelButtonIndex: 2 }, (i) => (i === 0 ? appearance() : i === 1 && end()));
+    else Alert.alert(me?.name ?? '', undefined, [{ text: 'Appearance', onPress: appearance }, { text: 'End shift', style: 'destructive', onPress: end }, { text: 'Cancel', style: 'cancel' }]);
   };
 
   const move = async (o: WorkOrder, dir: 1 | -1, told = false) => {
