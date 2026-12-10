@@ -1,10 +1,10 @@
 import type React from 'react';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { Alert, KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, Switch, Text, TextInput, View } from 'react-native';
+import { Alert, KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
-import { archive, createOrder, editOrder, loadMakes, rememberMake, type OrderInput } from '@/lib/actions';
+import { archive, createOrder, editOrder, loadMakes, newId, rememberMake, type OrderInput } from '@/lib/actions';
 import { DEVICE_TYPES } from '@/lib/rules';
 import { useStore } from '@/lib/store';
 import type { DeviceType } from '@/lib/types';
@@ -29,6 +29,12 @@ function Field(props: { label: string; value: string; onChange: (v: string) => v
     </Pressable>
   );
 }
+
+const WARRANTY = [
+  { value: 'unverified', label: 'Unverified' },
+  { value: 'yes', label: 'Under warranty' },
+  { value: 'no', label: 'Out of warranty' },
+] as const;
 
 function Choices<T extends string>(props: { label: string; options: readonly { value: T; label: string; icon?: string }[]; value: T | ''; onChange: (v: T) => void; error?: boolean }) {
   return (
@@ -68,9 +74,10 @@ export default function OrderForm() {
     device_model: existing?.device_model ?? '',
     serial_number: existing?.serial_number ?? '',
     problem: existing?.problem ?? '',
-    under_warranty: existing?.under_warranty ?? false,
+    under_warranty: existing ? existing.under_warranty : null,
   });
   const [tried, setTried] = useState(false);
+  const [intakeId] = useState(newId);
   const [makes, setMakes] = useState<string[]>([]);
   const [otherMake, setOtherMake] = useState(false);
   useEffect(() => {
@@ -127,7 +134,7 @@ export default function OrderForm() {
     try {
       if (!makes.includes(canonical)) await rememberMake(canonical);
       if (existing) await editOrder(existing.id, clean);
-      else await createOrder(clean, me);
+      else await createOrder(clean, me, intakeId);
       await refresh();
       router.back();
     } catch (e: any) {
@@ -193,9 +200,15 @@ export default function OrderForm() {
             <Field label="Serial number" value={f.serial_number ?? ''} onChange={set('serial_number')} />
             <Field label="Problem" value={f.problem} onChange={set('problem')} multiline last error={tried && missing.problem} />
           </View>
-          <View style={[s.group, s.switchRow]}>
-            <Text style={s.switchLabel}>Under warranty</Text>
-            <Switch value={f.under_warranty} onValueChange={set('under_warranty')} trackColor={{ true: C.navy }} accessibilityLabel="Under warranty" />
+          <View style={s.group}>
+            <View style={[s.fieldLine, { borderBottomWidth: 0 }]}>
+              <Choices
+                label="Warranty"
+                options={WARRANTY}
+                value={f.under_warranty === null ? 'unverified' : f.under_warranty ? 'yes' : 'no'}
+                onChange={(v) => setF((x) => ({ ...x, under_warranty: v === 'unverified' ? null : v === 'yes' }))}
+              />
+            </View>
           </View>
           {tried && invalid && !missing.contact && <Text style={s.error}>Fill in the fields marked in red.</Text>}
           {existing && (

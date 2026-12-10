@@ -132,7 +132,7 @@ export default function Detail() {
             <Text style={s.contact}>{[o.phone, o.email, o.serial_number && `S/N ${o.serial_number}`].filter(Boolean).join(' · ')}</Text>
             <View style={s.chips}>
               <Chip tone="lane" label={LANE_LABEL[o.lane]} />
-              {o.under_warranty ? <Chip tone="warranty" label="Warranty" /> : <Chip tone="neutral" label="No warranty" />}
+              {o.under_warranty === null ? <Chip tone="amber" label="Warranty unverified" /> : o.under_warranty ? <Chip tone="warranty" label="Warranty" /> : <Chip tone="neutral" label="No warranty" />}
               {o.apple_escalated && (
                 <Animated.View entering={ZoomIn.springify().damping(8)}>
                   <Chip tone="apple" label="Apple" />

@@ -15,7 +15,7 @@ export type WorkOrder = {
   device_model: string;
   serial_number: string | null;
   problem: string;
-  under_warranty: boolean;
+  under_warranty: boolean | null;
   lane: Lane;
   assigned_tech_id: string | null;
   apple_escalated: boolean;

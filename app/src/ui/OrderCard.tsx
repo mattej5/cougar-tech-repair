@@ -7,6 +7,7 @@ import Animated, {
   useAnimatedStyle,
   useReducedMotion,
   useSharedValue,
+  withDelay,
   withSpring,
   withTiming,
 } from 'react-native-reanimated';
@@ -68,7 +69,10 @@ export function OrderCard({ order, now, assignee, canMove, canLeft, canRight, on
       const dir = aimed.value as 1 | -1 | 0;
       aimed.value = 0;
       if (dir !== 0) {
-        tx.value = withTiming(dir * 500, { duration: 180 }, () => scheduleOnRN(onMove, dir));
+        tx.value = withTiming(dir * 500, { duration: 180 }, () => {
+          scheduleOnRN(onMove, dir);
+          tx.value = withDelay(400, withSpring(0, { reduceMotion: ReduceMotion.System }));
+        });
       } else {
         if (!canMove && Math.abs(e.translationX) > 30) scheduleOnRN(denied);
         tx.value = withSpring(0, { reduceMotion: ReduceMotion.System });
@@ -109,7 +113,7 @@ export function OrderCard({ order, now, assignee, canMove, canLeft, canRight, on
             {order.device_make} {order.device_model} · {order.problem}
           </Text>
           <View style={s.chips}>
-            {order.under_warranty ? <Chip tone="warranty" label="Warranty" /> : <Chip tone="neutral" label="No warranty" />}
+            {order.under_warranty === null ? <Chip tone="amber" label="Warranty unverified" /> : order.under_warranty ? <Chip tone="warranty" label="Warranty" /> : <Chip tone="neutral" label="No warranty" />}
             {order.apple_escalated && <Chip tone="apple" label="Apple" />}
             <Chip tone="neutral" label={assignee ?? 'Unassigned'} />
           </View>

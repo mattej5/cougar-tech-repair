@@ -19,11 +19,16 @@ export type OrderInput = Pick<
   'customer_name' | 'phone' | 'email' | 'device_type' | 'device_make' | 'device_model' | 'serial_number' | 'problem' | 'under_warranty'
 >;
 
-export async function createOrder(input: OrderInput, me: Technician) {
-  const { data, error } = await supabase.from('work_orders').insert(input).select().single();
+export async function createOrder(input: OrderInput, me: Technician, id: string) {
+  const { error } = await supabase.from('work_orders').upsert({ ...input, id, created_by: me.id }, { onConflict: 'id', ignoreDuplicates: true });
   if (error) throw error;
-  await log(data.id, me.id, 'contact', 'Checked in at front desk');
-  return data as WorkOrder;
+}
+
+export function newId() {
+  return 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, (c) => {
+    const r = (Math.random() * 16) | 0;
+    return (c === 'x' ? r : (r & 3) | 8).toString(16);
+  });
 }
 
 export async function editOrder(id: string, input: OrderInput) {
@@ -64,7 +69,6 @@ export async function addNote(o: WorkOrder, me: Technician, note: string) {
 
 export async function recordContact(o: WorkOrder, me: Technician, note: string, at: Date = new Date()) {
   const when = new Date(Math.max(at.getTime(), new Date(o.created_at).getTime()));
-  if (!o.last_contacted_at || when > new Date(o.last_contacted_at)) await update(o.id, { last_contacted_at: when.toISOString() });
   await log(o.id, me.id, 'contact', note || 'Contacted customer', when);
 }
 

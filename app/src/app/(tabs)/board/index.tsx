@@ -6,7 +6,7 @@ import Animated, { LinearTransition, ZoomIn } from 'react-native-reanimated';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { moveLane, recordContact } from '@/lib/actions';
-import { canAct, DEVICE_TYPES, isOpen, LANES, LANE_SHORT, neighborLane } from '@/lib/rules';
+import { canAct, DEVICE_TYPES, formatSpan, isOpen, LANES, LANE_SHORT, neighborLane } from '@/lib/rules';
 import { SymbolView } from 'expo-symbols';
 import { useNow, useStore } from '@/lib/store';
 import type { DeviceType, Lane, WorkOrder } from '@/lib/types';
@@ -31,7 +31,8 @@ export default function Board() {
       .filter(Boolean)
       .some((v) => v!.toLowerCase().includes(query));
   const types = DEVICE_TYPES.filter((t) => open.some((o) => o.device_type === t.value));
-  const visible = open.filter((o) => (!type || o.device_type === type) && (query ? matches(o) : o.lane === lane));
+  const typeShown = type && types.some((t) => t.value === type) ? type : null;
+  const visible = open.filter((o) => (!typeShown || o.device_type === typeShown) && (query ? matches(o) : o.lane === lane));
 
   const account = () => {
     const end = () => {
@@ -51,8 +52,11 @@ export default function Board() {
       const first = o.customer_name.split(' ')[0];
       Alert.alert(`Has ${first} been told it's ready?`, undefined, [
         { text: 'Not yet', style: 'cancel' },
+        ...(new Date(o.last_contacted_at) > new Date(o.created_at)
+          ? [{ text: `Already recorded (${formatSpan(Date.now() - +new Date(o.last_contacted_at))} ago)`, onPress: () => move(o, dir, true) }]
+          : []),
         {
-          text: 'Yes, record it',
+          text: 'Yes, record it now',
           onPress: async () => {
             await recordContact(o, me, `Told ${first} it's ready for pickup`);
             move(o, dir, true);
@@ -95,7 +99,7 @@ export default function Board() {
       {types.length > 1 && (
         <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={s.types} style={{ flexGrow: 0 }}>
           {[{ value: null, label: 'All', icon: null }, ...types].map((t) => {
-            const on = type === t.value;
+            const on = typeShown === t.value;
             return (
               <Pressable
                 key={t.label}
@@ -113,7 +117,7 @@ export default function Board() {
       {!query && (
         <View style={s.segment} accessibilityRole="tablist">
           {LANES.map((l) => {
-            const n = open.filter((o) => o.lane === l && (!type || o.device_type === type)).length;
+            const n = open.filter((o) => o.lane === l && (!typeShown || o.device_type === typeShown)).length;
             const on = l === lane;
             return (
               <Pressable
@@ -132,7 +136,7 @@ export default function Board() {
         </View>
       )}
       <ScrollView contentContainerStyle={s.list}>
-        {visible.length === 0 && <Text style={s.empty}>{query || type ? 'No matching orders' : 'No orders in this lane'}</Text>}
+        {visible.length === 0 && <Text style={s.empty}>{query || typeShown ? 'No matching orders' : 'No orders in this lane'}</Text>}
         {visible.map((o) => {
           const mine = canAct(o, me);
           return (
