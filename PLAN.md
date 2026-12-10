@@ -104,10 +104,11 @@ Reanimated + react-native-gesture-handler + expo-haptics. Motion goes where tens
 - A non-assignee taps **Take over** to reassign the order to themselves; this logs "Sam took over from Alex". Then they can move it.
 - Every move writes a `system` log entry ("Alex moved to In Progress").
 - Entering Complete sets `completed_at`; leaving Complete clears it.
+- Entering Complete requires confirming the customer was told it's ready; that confirmation is a recorded contact (E16).
 
 **Follow-up timer**
 - Clock starts at intake: `last_contacted_at = created_at` (the customer was just at the desk).
-- Only a recorded contact resets it: Record contact, or a Text/Email sent from the app (Bonus). Notes and lane moves do not.
+- Only a confirmed contact resets it: Record contact marked **Reached**, or a Text/Email the tech confirms was sent (E15). Unanswered calls log an attempt only. Notes and lane moves do not reset it.
 - Colors from time since `last_contacted_at`: green < 24h, amber 24–48h, red > 48h.
 - In Complete the contact chip is replaced by a neutral "2d since done" chip, and the order leaves the overdue list.
 - Uncollected Complete orders get a pickup reminder every 24h until `picked_up_at` is set (chip now; local push is Bonus).
@@ -116,6 +117,7 @@ Reanimated + react-native-gesture-handler + expo-haptics. Motion goes where tens
 - Only the assignee can escalate (same lock as moving). A non-assignee takes over first.
 - Escalate sets `apple_escalated`, saves the current assignee in `escalated_from_tech_id`, assigns Morgan, logs it.
 - Morgan's **Hand back** clears the flag, reassigns to `escalated_from_tech_id`, logs it.
+- While escalated, no one gets **Take over**. The tech who escalated can **Cancel escalation**, with the same effect as a hand-back (E17).
 
 ## Decisions & edge cases
 
@@ -146,6 +148,9 @@ Reanimated + react-native-gesture-handler + expo-haptics. Motion goes where tens
 | 11 | Demo captions | Burned into the video afterward, not an in-app banner, so the app has no demo-only UI. Deviates from the brief's suggested "seed + caption banner" first step on purpose |
 | E12 | User has iPhone Reduce Motion on | Motion swaps to fades; haptics stay |
 | E11 | Serial number missing at intake | Optional field; blank is allowed so the intake line isn't held up by a dead laptop that won't show its serial |
+| E15 | A call goes unanswered, or a text/email draft is canceled | Record contact asks **Reached** or **No answer**. No answer logs an attempt and leaves the timer alone. Text and Email open the composer, then ask "Sent?"; only **Sent** logs contact and resets the timer |
+| E16 | Repair finished before the customer is told | Moving to Complete asks "Has {first name} been told it's ready?". **Yes** records the contact, then completes. **Not yet** cancels the move. The 48h contact rule and the drop-off-to-pickup time stay separate measures |
+| E17 | Another tech tries to take over while Morgan owns an escalated repair | No **Take over** on an escalated order. Morgan hands back; the tech who escalated may **Cancel escalation**, which clears the flag and returns the order to them |
 
 ## Scope
 
