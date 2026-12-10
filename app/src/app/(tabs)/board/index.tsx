@@ -128,7 +128,7 @@ export default function Board() {
                 style={[s.tab, on && s.tabOn, aim === l && s.tabAim]}>
                 <Text style={[s.tabText, on && s.tabTextOn, aim === l && s.tabTextAim]}>{LANE_SHORT[l]} </Text>
                 <Animated.Text key={n} entering={ZoomIn.springify()} style={[s.tabText, on && s.tabTextOn, aim === l && s.tabTextAim]}>
-                  {n}
+                  ({n})
                 </Animated.Text>
               </Pressable>
             );

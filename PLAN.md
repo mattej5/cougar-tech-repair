@@ -285,4 +285,7 @@ Inline, not delegated: data layer, board, detail screen, swipe gestures, design 
 | Polish | Built E15-E17: Record contact has Reached / No answer (no answer logs an attempt, timer unchanged); Text and Email ask "Sent?" before counting; moving to Complete asks whether the customer was told; no Take over on escalated orders, and the escalating tech gets Cancel escalation | Edge cases found after the build; the timer must only reset on real contact |
 | Polish | Demo step 7 gains the "Has Jane been told it's ready?" confirm | Follows from E16 |
 | Polish | Built E18-E23: swipe springs back on cancel; "Already recorded" option at Complete; type filter falls back to All; DB triggers own `last_contacted_at` and the intake check-in entry; client intake id makes retries safe; warranty is Unverified / Under / Out (`under_warranty` nullable, new `created_by`) | Review findings; the timer and intake must hold up to retries and out-of-order writes |
+| Polish | Lane tabs show counts as "Ready (2)" | "Ready 2" read as a label, not a count |
+| Polish | App icon set to `cougar-app-icon.png` (adaptive and favicon variants alongside) | Shows in standalone builds; Expo Go keeps its own icon |
+| Demo | Video sped up 1.2x and framed in an iPhone outline | Raw take ran 5:40, over the 5:00 cap |
 | Build | Not built: local push reminders, Supabase Auth, list-reflow and red-chip pulse motion, web target check | Lowest on the Bonus list |
