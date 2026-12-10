@@ -259,4 +259,6 @@ Inline, not delegated: data layer, board, detail screen, swipe gestures, design 
 | Demo | Record contact changed from a one-line alert to a sheet with a multi-line box | Calls need room for more than one line |
 | Demo | Record contact takes a time (Just now, 15 min, 1 hr, 3 hr ago), limited to after intake; a backdated call never moves last-contacted backward | A call logged late would otherwise reset the 48-hour clock to the wrong time |
 | Demo | Detail actions get SF Symbols and tones: green Mark picked up, orange Apple escalation, indigo take over / hand back | Actions that change the order stand out from Text and Email |
+| Build | No in-app demo caption banner; captions are burned into the video with ffmpeg | Keeps the app UI clean; the video carries the step captions |
+| Demo | Expo share link published with EAS Update (runtime `exposdk:58.0.0`, branch `main`) | Shipped-build bonus |
 | Build | Not built: local push reminders, Supabase Auth, list-reflow and red-chip pulse motion, web target check | Lowest on the Bonus list |
